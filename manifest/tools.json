@@ -1,0 +1,235 @@
+{
+  "_schema": "Panacea portable-tools manifest. Consumed by scripts/02-download-isos.ps1 (-Tools) and 03-build-winpe.ps1.",
+  "_notes": [
+    "Portable Windows utilities. Deployed to <USB>/tools/<category>/ and reachable from any booted PE/Windows.",
+    "Items with in_winpe=true are also copied into the custom WinPE image by 03-build-winpe.ps1.",
+    "Most portable tools publish no machine-readable checksum; 'source_page' is given for manual verification.",
+    "Several diagnostic/password tools trip antivirus heuristics (NirSoft especially). This is expected for a",
+    "technician toolkit — document it, and whitelist the USB tools folder in your own AV when building.",
+    "Where a vendor only offers an installer, 'extract' tells the deploy script to unpack rather than run it."
+  ],
+
+  "categories": {
+    "passwordreset": "Offline Windows account password tools (GUI)",
+    "disk":          "Partitioning, imaging, SMART, recovery",
+    "diagnostics":   "Hardware info + readouts",
+    "stress":        "Burn-in / stability testing",
+    "recovery":      "File + data recovery",
+    "system":        "Sysinternals, autoruns, registry, process tools",
+    "utilities":     "General portable utilities"
+  },
+
+  "tools": [
+    {
+      "id": "ntpwedit",
+      "name": "NTPWEdit",
+      "category": "passwordreset",
+      "in_winpe": true,
+      "url": "https://cdslow.org.ua/files/ntpwedit/ntpwed07.zip",
+      "source_page": "https://cdslow.org.ua/en/ntpwedit/",
+      "extract": true,
+      "note": "GPL offline SAM editor. Clears/sets local account passwords from WinPE. Primary GUI reset tool."
+    },
+    {
+      "id": "lazesoft",
+      "name": "Lazesoft Recovery Suite Home",
+      "category": "passwordreset",
+      "in_winpe": true,
+      "url": "https://www.lazesoft.com/downloads/lazesoft-recovery-suite.exe",
+      "source_page": "https://www.lazesoft.com/download.html",
+      "extract": false,
+      "note": "Free for home use. Its Password Recovery module creates/enables a local admin and blanks passwords. Build its WinPE plugin per vendor docs, or run the portable module from /tools."
+    },
+    {
+      "id": "aomei-partassist",
+      "name": "AOMEI Partition Assistant Standard",
+      "category": "disk",
+      "in_winpe": true,
+      "url": "https://www.diskpart.com/download-app.html",
+      "source_page": "https://www.diskpart.com/free-partition-manager.html",
+      "extract": false,
+      "note": "Free partition manager with a WinPE-capable build."
+    },
+    {
+      "id": "crystaldiskinfo",
+      "name": "CrystalDiskInfo (portable)",
+      "category": "disk",
+      "in_winpe": true,
+      "url": "https://crystalmark.info/redirect.php?product=CrystalDiskInfoFull",
+      "source_page": "https://crystalmark.info/en/download/",
+      "extract": true,
+      "note": "SMART health readout for HDD/SSD/NVMe."
+    },
+    {
+      "id": "gsmartcontrol",
+      "name": "GSmartControl (portable)",
+      "category": "disk",
+      "in_winpe": true,
+      "url": "https://github.com/ashaduri/gsmartcontrol/releases/latest",
+      "source_page": "https://gsmartcontrol.sourceforge.io/",
+      "extract": true,
+      "checksum_url": "github-release-assets"
+    },
+    {
+      "id": "testdisk",
+      "name": "TestDisk + PhotoRec",
+      "category": "recovery",
+      "in_winpe": true,
+      "url": "https://www.cgsecurity.org/testdisk-7.2.win64.zip",
+      "source_page": "https://www.cgsecurity.org/wiki/TestDisk_Download",
+      "extract": true,
+      "note": "Partition repair + file carving. Bump version in URL when a newer build ships."
+    },
+    {
+      "id": "aomei-backupper",
+      "name": "AOMEI Backupper Standard",
+      "category": "disk",
+      "in_winpe": false,
+      "url": "https://www.ubackup.com/download.html",
+      "source_page": "https://www.ubackup.com/free-backup-software.html",
+      "extract": false,
+      "note": "Free imaging/backup. Rescuezilla (ISO) covers imaging from Linux; this covers the Windows side."
+    },
+    {
+      "id": "hwinfo",
+      "name": "HWiNFO (portable)",
+      "category": "diagnostics",
+      "in_winpe": true,
+      "url": "https://www.hwinfo.com/files/hwi_portable.zip",
+      "source_page": "https://www.hwinfo.com/download/",
+      "extract": true,
+      "note": "Deep hardware inventory + live sensors. Confirm current filename if the URL 404s."
+    },
+    {
+      "id": "cpuz",
+      "name": "CPU-Z (portable)",
+      "category": "diagnostics",
+      "in_winpe": true,
+      "url": "https://download.cpuid.com/cpu-z/cpu-z_zip-en.zip",
+      "source_page": "https://www.cpuid.com/softwares/cpu-z.html",
+      "extract": true
+    },
+    {
+      "id": "gpuz",
+      "name": "GPU-Z",
+      "category": "diagnostics",
+      "in_winpe": true,
+      "url": "https://www.techpowerup.com/download/techpowerup-gpu-z/",
+      "source_page": "https://www.techpowerup.com/gpuz/",
+      "extract": false,
+      "note": "Single portable exe behind a download gate; deploy script resolves the direct asset."
+    },
+    {
+      "id": "occt",
+      "name": "OCCT (portable)",
+      "category": "stress",
+      "in_winpe": false,
+      "url": "https://www.ocbase.com/download/edition:Personal",
+      "source_page": "https://www.ocbase.com/",
+      "extract": false,
+      "note": "CPU/GPU/PSU/RAM stress + error detection."
+    },
+    {
+      "id": "prime95",
+      "name": "Prime95",
+      "category": "stress",
+      "in_winpe": false,
+      "url": "https://www.mersenne.org/download/",
+      "source_page": "https://www.mersenne.org/download/",
+      "extract": true,
+      "note": "CPU torture test."
+    },
+    {
+      "id": "furmark",
+      "name": "FurMark",
+      "category": "stress",
+      "in_winpe": false,
+      "url": "https://geeks3d.com/furmark/downloads/",
+      "source_page": "https://geeks3d.com/furmark/",
+      "extract": true,
+      "note": "GPU burn-in."
+    },
+    {
+      "id": "sysinternals",
+      "name": "Sysinternals Suite",
+      "category": "system",
+      "in_winpe": true,
+      "url": "https://download.sysinternals.com/files/SysinternalsSuite.zip",
+      "source_page": "https://learn.microsoft.com/sysinternals/",
+      "extract": true,
+      "note": "Autoruns, Process Explorer, PsTools, TCPView, etc. Official Microsoft, stable URL."
+    },
+    {
+      "id": "nirlauncher",
+      "name": "NirLauncher (NirSoft suite)",
+      "category": "system",
+      "in_winpe": true,
+      "url": "https://launcher.nirsoft.net/download.html",
+      "source_page": "https://www.nirsoft.net/",
+      "extract": true,
+      "note": "100+ utilities incl. BlueScreenView, ProduKey, password viewers. KNOWN to trigger AV heuristics — expected; whitelist when building."
+    },
+    {
+      "id": "7zip",
+      "name": "7-Zip",
+      "category": "utilities",
+      "in_winpe": true,
+      "url": "https://www.7-zip.org/a/7z-x64.exe",
+      "source_page": "https://www.7-zip.org/download.html",
+      "extract": false,
+      "note": "Archiver. Deploy script can extract the portable payload from the installer."
+    },
+    {
+      "id": "notepadpp",
+      "name": "Notepad++ (portable)",
+      "category": "utilities",
+      "in_winpe": true,
+      "url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/latest",
+      "source_page": "https://notepad-plus-plus.org/downloads/",
+      "extract": true,
+      "checksum_url": "github-release-assets"
+    },
+    {
+      "id": "explorerpp",
+      "name": "Explorer++",
+      "category": "utilities",
+      "in_winpe": true,
+      "url": "https://github.com/derceg/explorerplusplus/releases/latest",
+      "source_page": "https://explorerplusplus.com/",
+      "extract": true,
+      "checksum_url": "github-release-assets",
+      "note": "Lightweight file manager — essential inside WinPE (no Explorer shell)."
+    },
+    {
+      "id": "everything",
+      "name": "Everything (voidtools)",
+      "category": "utilities",
+      "in_winpe": true,
+      "url": "https://www.voidtools.com/Everything.zip",
+      "source_page": "https://www.voidtools.com/downloads/",
+      "extract": true,
+      "note": "Instant filename search."
+    },
+    {
+      "id": "wiztree",
+      "name": "WizTree (portable)",
+      "category": "utilities",
+      "in_winpe": false,
+      "url": "https://diskanalyzer.com/files/wiztree_portable.zip",
+      "source_page": "https://diskanalyzer.com/download",
+      "extract": true,
+      "note": "Fast disk space visualizer (MFT-based)."
+    },
+    {
+      "id": "rufus",
+      "name": "Rufus (portable)",
+      "category": "utilities",
+      "in_winpe": false,
+      "url": "https://github.com/pbatard/rufus/releases/latest",
+      "source_page": "https://rufus.ie/",
+      "extract": false,
+      "checksum_url": "github-release-assets",
+      "note": "Make other bootable media from within Windows."
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "_schema": "Panacea ISO manifest. Consumed by scripts/02-download-isos.ps1.",
+  "_notes": [
+    "No copyrighted ISO is bundled with Panacea — this manifest only lists official sources.",
+    "Versions/URLs are current as of 2026-01. Bump 'version' + 'url' when a project releases a new build.",
+    "SHA256 is intentionally NOT hardcoded (hashes rotate every release). The download script fetches",
+    "each project's published checksum file ('checksum_url') and verifies against it. If a project does",
+    "not publish a machine-readable checksum, 'checksum_page' is shown for manual verification and the",
+    "script requires -AcceptUnverified to proceed for that single item.",
+    "dest = folder under <USB>/ISO/ ; must match the categories referenced by config/ventoy.json."
+  ],
+
+  "categories": {
+    "00-WinPE":   "Windows PE rescue environments",
+    "10-Rescue":  "Linux rescue + offline password reset",
+    "20-Disk":    "Partitioning, cloning, imaging, data recovery",
+    "30-Diag":    "Hardware diagnostics (RAM, disk, stress)",
+    "40-Linux":   "Full live Linux distros",
+    "50-Wipe":    "Secure disk erasure (DESTRUCTIVE)",
+    "60-AV":      "Offline antivirus rescue disks",
+    "70-Boot":    "Bootloader / UEFI repair helpers",
+    "80-DOS":     "DOS environment for BIOS/firmware flashing",
+    "90-Windows": "Your own Windows install media (drop-in, not downloaded)"
+  },
+
+  "isos": [
+    {
+      "id": "panacea-pe",
+      "name": "Panacea WinPE",
+      "dest": "00-WinPE",
+      "filename": "PanaceaPE.iso",
+      "build_local": true,
+      "note": "Built on YOUR machine by scripts/03-build-winpe.ps1 (Microsoft ADK). Not downloadable — Windows/WinPE cannot be redistributed.",
+      "size_gb": 1.2
+    },
+    {
+      "id": "hirens-pe",
+      "name": "Hiren's BootCD PE x64",
+      "dest": "00-WinPE",
+      "filename": "HBCD_PE_x64.iso",
+      "version": "latest",
+      "url": "https://www.hirensbootcd.org/files/HBCD_PE_x64.iso",
+      "checksum_page": "https://www.hirensbootcd.org/download/",
+      "checksum_url": null,
+      "size_gb": 3.3,
+      "note": "Free Windows 10 PE packed with repair/recovery tools. Verify SHA/MD5 shown on the download page."
+    },
+    {
+      "id": "systemrescue",
+      "name": "SystemRescue (x86_64)",
+      "dest": "10-Rescue",
+      "filename": "systemrescue.iso",
+      "version": "latest-stable",
+      "url": "https://sourceforge.net/projects/systemrescuecd/files/sysresccd-x86/latest/download",
+      "checksum_page": "https://www.system-rescue.org/Download/",
+      "checksum_url": "https://www.system-rescue.org/releases/",
+      "size_gb": 0.9,
+      "note": "Arch-based rescue. Ships chntpw for offline Windows password reset — the primary CLI reset path."
+    },
+    {
+      "id": "gparted-live",
+      "name": "GParted Live",
+      "dest": "20-Disk",
+      "filename": "gparted-live.iso",
+      "version": "latest-stable",
+      "url": "https://sourceforge.net/projects/gparted/files/gparted-live-stable/latest/download",
+      "checksum_page": "https://gparted.org/download.php",
+      "checksum_url": null,
+      "size_gb": 0.5
+    },
+    {
+      "id": "clonezilla",
+      "name": "Clonezilla Live (amd64)",
+      "dest": "20-Disk",
+      "filename": "clonezilla.iso",
+      "version": "latest-stable",
+      "url": "https://sourceforge.net/projects/clonezilla/files/clonezilla_live_stable/latest/download",
+      "checksum_page": "https://clonezilla.org/downloads.php",
+      "checksum_url": null,
+      "size_gb": 0.4
+    },
+    {
+      "id": "rescuezilla",
+      "name": "Rescuezilla",
+      "dest": "20-Disk",
+      "filename": "rescuezilla.iso",
+      "version": "latest",
+      "url": "https://github.com/rescuezilla/rescuezilla/releases/latest",
+      "checksum_page": "https://github.com/rescuezilla/rescuezilla/releases/latest",
+      "checksum_url": "github-release-assets",
+      "size_gb": 0.8,
+      "note": "GitHub release. Script resolves the newest .iso asset + its published SHA256 from the release."
+    },
+    {
+      "id": "memtest86plus",
+      "name": "Memtest86+ (ISO)",
+      "dest": "30-Diag",
+      "filename": "mt86plus.iso",
+      "version": "latest",
+      "url": "https://www.memtest.org/download/",
+      "checksum_page": "https://www.memtest.org/",
+      "checksum_url": null,
+      "size_gb": 0.01,
+      "note": "Open-source RAM test. Download page serves a versioned ISO zip; script extracts the .iso."
+    },
+    {
+      "id": "memtest86-passmark",
+      "name": "MemTest86 (PassMark, UEFI)",
+      "dest": "30-Diag",
+      "filename": "memtest86-usb.iso",
+      "version": "latest-free",
+      "url": "https://www.memtest86.com/downloads/memtest86-usb.zip",
+      "checksum_page": "https://www.memtest86.com/download.htm",
+      "checksum_url": null,
+      "size_gb": 0.3,
+      "note": "Free edition. Zip contains a USB image; script extracts the bootable image."
+    },
+    {
+      "id": "ubuntu-desktop",
+      "name": "Ubuntu Desktop LTS",
+      "dest": "40-Linux",
+      "filename": "ubuntu-desktop.iso",
+      "version": "24.04 LTS",
+      "url": "https://releases.ubuntu.com/24.04/ubuntu-24.04-desktop-amd64.iso",
+      "checksum_page": "https://releases.ubuntu.com/24.04/",
+      "checksum_url": "https://releases.ubuntu.com/24.04/SHA256SUMS",
+      "size_gb": 5.8,
+      "note": "Full live desktop for data recovery / general use. Bump path when a newer LTS ships."
+    },
+    {
+      "id": "kali-live",
+      "name": "Kali Linux Live",
+      "dest": "40-Linux",
+      "filename": "kali-live.iso",
+      "version": "latest",
+      "url": "https://cdimage.kali.org/current/kali-linux-current-live-amd64.iso",
+      "checksum_page": "https://www.kali.org/get-kali/#kali-live",
+      "checksum_url": "https://cdimage.kali.org/current/SHA256SUMS",
+      "size_gb": 4.0,
+      "note": "Security toolkit live environment."
+    },
+    {
+      "id": "shredos",
+      "name": "ShredOS (nwipe)",
+      "dest": "50-Wipe",
+      "filename": "shredos.iso",
+      "version": "latest",
+      "url": "https://github.com/PartialVolume/shredos.x86_64/releases/latest",
+      "checksum_page": "https://github.com/PartialVolume/shredos.x86_64/releases/latest",
+      "checksum_url": "github-release-assets",
+      "size_gb": 0.05,
+      "destructive": true,
+      "note": "DESTRUCTIVE secure eraser. Clearly labeled in the boot menu."
+    },
+    {
+      "id": "kaspersky-rescue",
+      "name": "Kaspersky Rescue Disk",
+      "dest": "60-AV",
+      "filename": "krd.iso",
+      "version": "latest",
+      "url": "https://rescuedisk.s.kaspersky-labs.com/updatable/2018/krd.iso",
+      "checksum_page": "https://www.kaspersky.com/downloads/free-rescue-disk",
+      "checksum_url": null,
+      "size_gb": 0.7,
+      "note": "Free offline AV scanner; updates signatures at boot if networked."
+    },
+    {
+      "id": "eset-sysrescue",
+      "name": "ESET SysRescue Live",
+      "dest": "60-AV",
+      "filename": "eset-sysrescue.iso",
+      "version": "latest",
+      "url": "https://download.eset.com/com/eset/tools/recovery/sysrescue_live/latest/eset_sysrescue_live_enu.iso",
+      "checksum_page": "https://www.eset.com/int/support/sysrescue/",
+      "checksum_url": null,
+      "size_gb": 0.9,
+      "note": "Free offline AV rescue. Confirm current filename on ESET's page before bumping."
+    },
+    {
+      "id": "boot-repair-disk",
+      "name": "Boot-Repair-Disk",
+      "dest": "70-Boot",
+      "filename": "boot-repair-disk.iso",
+      "version": "latest",
+      "url": "https://sourceforge.net/projects/boot-repair-cd/files/latest/download",
+      "checksum_page": "https://sourceforge.net/projects/boot-repair-cd/files/",
+      "checksum_url": null,
+      "size_gb": 0.9,
+      "note": "Repairs GRUB / Windows bootloader / UEFI entries."
+    },
+    {
+      "id": "super-grub2",
+      "name": "Super Grub2 Disk",
+      "dest": "70-Boot",
+      "filename": "supergrub2.iso",
+      "version": "latest",
+      "url": "https://github.com/supergrub/supergrub2/releases/latest",
+      "checksum_page": "https://www.supergrubdisk.org/",
+      "checksum_url": "github-release-assets",
+      "size_gb": 0.03,
+      "note": "Boots an OS whose bootloader is broken — triage before repair."
+    },
+    {
+      "id": "freedos",
+      "name": "FreeDOS Live",
+      "dest": "80-DOS",
+      "filename": "freedos.iso",
+      "version": "1.3",
+      "url": "https://www.freedos.org/download/download/FD13LIVE.zip",
+      "checksum_page": "https://www.freedos.org/download/",
+      "checksum_url": null,
+      "size_gb": 0.5,
+      "note": "DOS environment for BIOS/firmware flashing from bootable media."
+    }
+  ],
+
+  "dropin_only": [
+    {
+      "name": "Windows 10/11 install media",
+      "dest": "90-Windows",
+      "how": "Download the official ISO from microsoft.com/software-download with the Media Creation Tool or direct ISO option, then copy it into <USB>/ISO/90-Windows/. Ventoy boots Windows setup ISOs natively. We never redistribute Windows.",
+      "boot_note": "For Secure Boot + Windows setup, keep Ventoy's Secure Boot support enabled (01-flash-ventoy.ps1 -SecureBoot)."
+    }
+  ]
+}

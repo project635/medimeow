@@ -1,0 +1,12 @@
+# Build artifacts / downloads — never commit ISOs or staged media
+.staging/
+*.iso
+*.wim
+panacea.lock.json
+Fido.ps1
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp

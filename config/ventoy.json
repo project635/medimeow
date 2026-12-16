@@ -1,0 +1,89 @@
+{
+  "_comment": "Panacea — Ventoy global control file. Lives on the USB at /ventoy/ventoy.json.",
+  "_comment2": "Docs: https://www.ventoy.net/en/plugin_control.html",
+
+  "control": [
+    { "VTOY_DEFAULT_MENU_MODE": "1" },
+    { "_c": "0=ListView, 1=TreeView. TreeView groups our categorized folders cleanly." },
+
+    { "VTOY_TREE_VIEW_MENU_STYLE": "0" },
+    { "VTOY_FILE_FLT_EXE": "1" },
+
+    { "VTOY_SORT_CASE_SENSITIVE": "0" },
+    { "VTOY_MAX_SEARCH_LEVEL": "max" },
+    { "VTOY_DEFAULT_SEARCH_ROOT": "/ISO" },
+    { "_c": "Only scan /ISO so the payload/tools folders don't clutter the boot menu." },
+
+    { "VTOY_MENU_TIMEOUT": "30" },
+    { "VTOY_DEFAULT_IMAGE": "/ISO/00-WinPE/PanaceaPE.iso" },
+    { "_c": "Highlight our custom WinPE by default; 30s so an unattended tech session still boots something." },
+
+    { "VTOY_FILT_DOT_UNDERSCORE_FILE": "1" },
+    { "VTOY_SHOW_TREE_VIEW_SIZE": "1" },
+    { "VTOY_SECONDARY_BOOT_MENU": "0" },
+    { "_c": "Skip the secondary normal/grub2/wimboot menu for ISOs that boot cleanly in one mode." },
+
+    { "VTOY_HELP_TXT_LANGUAGE": "en_US" },
+    { "VTOY_MENU_LANGUAGE": "en_US" }
+  ],
+
+  "theme": {
+    "file": "/ventoy/theme/theme.txt",
+    "gfxmode": "1920x1080,1366x768,1024x768,auto",
+    "display_mode": "GUI",
+    "ventoy_left": "20%",
+    "ventoy_top": "78%",
+    "ventoy_color": "#4fd1c5",
+    "serial_param": "--unit=0 --speed=115200"
+  },
+
+  "menu_class": [
+    { "key": "WinPE",       "class": "windows" },
+    { "key": "SystemRescue","class": "linux" },
+    { "key": "Hiren",       "class": "windows" },
+    { "key": "Strelec",     "class": "windows" },
+    { "key": "gparted",     "class": "linux" },
+    { "key": "clonezilla",  "class": "linux" },
+    { "key": "rescuezilla", "class": "linux" },
+    { "key": "memtest",     "class": "memtest" },
+    { "key": "mt86",        "class": "memtest" },
+    { "key": "ubuntu",      "class": "ubuntu" },
+    { "key": "kali",        "class": "kali" },
+    { "key": "shredos",     "class": "linux" },
+    { "key": "medicat",     "class": "windows" }
+  ],
+
+  "menu_alias": [
+    { "image": "/ISO/00-WinPE/PanaceaPE.iso",            "alias": "Panacea WinPE 11  —  primary tech environment" },
+    { "image": "/ISO/00-WinPE/HBCD_PE.iso",              "alias": "Hiren's BootCD PE  —  Windows rescue (fallback)" },
+    { "image": "/ISO/10-Rescue/systemrescue.iso",        "alias": "SystemRescue  —  Linux rescue + chntpw password reset" },
+    { "image": "/ISO/20-Disk/gparted-live.iso",          "alias": "GParted Live  —  partition editor" },
+    { "image": "/ISO/20-Disk/clonezilla.iso",            "alias": "Clonezilla  —  disk / partition imaging" },
+    { "image": "/ISO/20-Disk/rescuezilla.iso",           "alias": "Rescuezilla  —  friendly imaging GUI" },
+    { "image": "/ISO/30-Diag/mt86plus.iso",              "alias": "Memtest86+  —  RAM test (open source)" },
+    { "image": "/ISO/30-Diag/memtest86-usb.iso",         "alias": "MemTest86  —  RAM test (UEFI, PassMark)" },
+    { "image": "/ISO/40-Linux/ubuntu-desktop.iso",       "alias": "Ubuntu Desktop  —  live Linux / data recovery" },
+    { "image": "/ISO/40-Linux/kali-live.iso",            "alias": "Kali Linux Live  —  security toolkit" },
+    { "image": "/ISO/50-Wipe/shredos.iso",               "alias": "ShredOS  —  secure disk eraser (nwipe)" }
+  ],
+
+  "menu_tip": {
+    "display": 1,
+    "top": "82%",
+    "left": "20%",
+    "color": "#a0aec0",
+    "tips": [
+      { "image": "/ISO/00-WinPE/PanaceaPE.iso",     "tip": "Custom WinPE: NTPWEdit, Lazesoft, Macrium, disk + AV tools. Start here for Windows repair & GUI password reset." },
+      { "image": "/ISO/10-Rescue/systemrescue.iso", "tip": "Boot here for the fast offline chntpw password reset. See /docs/RESET-GUIDE on the USB." },
+      { "image": "/ISO/50-Wipe/shredos.iso",        "tip": "DESTRUCTIVE: permanently erases disks. Use only on drives you intend to wipe." }
+    ]
+  },
+
+  "conf_replace": [
+    {
+      "_c": "Inject our extra GRUB menu (password-reset submenu, memtest, UEFI shell) via a hook.",
+      "iso": "/ISO/00-WinPE/PanaceaPE.iso",
+      "org": "/ventoy/ventoy.json"
+    }
+  ]
+}

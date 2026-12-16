@@ -1,0 +1,164 @@
+<#
+  02-download-isos.ps1
+  Downloads every ISO (isos.json) and portable tool (tools.json) into .staging/,
+  resumable and parallel via aria2, extracting archives and verifying checksums
+  against each project's published sums file when one exists.
+
+  Nothing copyrighted is bundled with Panacea — this fetches from official sources.
+
+  Params:
+    -IsoOnly / -ToolsOnly   limit scope
+    -Only id1,id2           fetch just these manifest ids
+    -AcceptUnverified       proceed past items that publish no machine-readable checksum
+    -Jobs <n>               parallel connections per file (default 16)
+#>
+[CmdletBinding()]
+param(
+    [switch]$IsoOnly,
+    [switch]$ToolsOnly,
+    [string[]]$Only,
+    [switch]$AcceptUnverified,
+    [int]$Jobs = 16
+)
+
+. "$PSScriptRoot\Panacea.Config.ps1"
+Write-Step "$($Panacea.Name) — download ISOs + tools"
+
+$aria = Get-Command aria2c -ErrorAction SilentlyContinue
+if (-not $aria) { Write-Err 'aria2c not found. Run 00-prereqs.ps1 first.'; return }
+$sevenZip = @("$env:ProgramFiles\7-Zip\7z.exe","${env:ProgramFiles(x86)}\7-Zip\7z.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+
+New-Item -ItemType Directory -Force -Path $StagingDir | Out-Null
+$lock = @{ generated = (Get-Date).ToString('o'); items = @() }
+
+# --- helpers ---------------------------------------------------------------
+
+function Invoke-Aria {
+    param($Url, $OutDir, $OutName)
+    New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+    & $aria.Source --continue=true --max-connection-per-server=$Jobs --split=$Jobs `
+        --max-tries=5 --retry-wait=3 --console-log-level=warn --summary-interval=10 `
+        --auto-file-renaming=false --allow-overwrite=true `
+        --dir=$OutDir --out=$OutName $Url
+    return ($LASTEXITCODE -eq 0)
+}
+
+# Resolve an owner/repo GitHub "latest release" page to a concrete asset URL + optional sha.
+function Resolve-GitHubAsset {
+    param($PageUrl, $Pattern)   # $Pattern e.g. '\.iso$'
+    if ($PageUrl -notmatch 'github\.com/([^/]+)/([^/]+)') { return $null }
+    $owner, $repo = $Matches[1], ($Matches[2] -replace '/releases.*$','')
+    $api = "https://api.github.com/repos/$owner/$repo/releases/latest"
+    try {
+        $rel = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent'='Panacea' }
+    } catch { Write-Warn2 "GitHub API failed for $owner/$repo: $($_.Exception.Message)"; return $null }
+    $asset = $rel.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+    if (-not $asset) { return $null }
+    # Look for a checksum asset referencing our file
+    $sumAsset = $rel.assets | Where-Object { $_.name -match '(sha256|SHA256SUMS|checksums?)' } | Select-Object -First 1
+    $sha = $null
+    if ($sumAsset) {
+        try {
+            $txt = (Invoke-WebRequest -Uri $sumAsset.browser_download_url -Headers @{ 'User-Agent'='Panacea' }).Content
+            $line = ($txt -split "`n") | Where-Object { $_ -match [regex]::Escape($asset.name) } | Select-Object -First 1
+            if ($line -match '([0-9a-fA-F]{64})') { $sha = $Matches[1] }
+        } catch { }
+    }
+    return [pscustomobject]@{ Url=$asset.browser_download_url; Name=$asset.name; Sha256=$sha }
+}
+
+# Pull the sha for $fileName out of a SHA256SUMS-style file at $sumsUrl.
+function Get-ShaFromSumsUrl {
+    param($SumsUrl, $FileName)
+    if ([string]::IsNullOrWhiteSpace($SumsUrl)) { return $null }
+    if ($SumsUrl -eq 'github-release-assets') { return $null }   # handled elsewhere
+    try {
+        $txt = (Invoke-WebRequest -Uri $SumsUrl -Headers @{ 'User-Agent'='Panacea' }).Content
+        $line = ($txt -split "`n") | Where-Object { $_ -match [regex]::Escape($FileName) } | Select-Object -First 1
+        if ($line -match '([0-9a-fA-F]{64})') { return $Matches[1] }
+    } catch { Write-Warn2 "Could not read checksum file: $SumsUrl" }
+    return $null
+}
+
+# Core fetch+verify+extract for one manifest entry.
+function Get-Item {
+    param($Item, $Kind)   # $Kind = 'iso' | 'tool'
+    $dest = Join-Path $StagingDir $Item.dest
+    $name = if ($Item.filename) { $Item.filename } else { "$($Item.id)" }
+
+    if ($Item.build_local) { Write-Info "skip (built locally): $($Item.name)"; return }
+
+    Write-Step "$($Item.name)  ->  $($Item.dest)/"
+    $url  = $Item.url
+    $expectedSha = $null
+
+    # GitHub release indirection
+    if ($Item.checksum_url -eq 'github-release-assets' -or $url -match 'github\.com/.+/releases/latest') {
+        $pattern = if ($Kind -eq 'iso') { '\.iso$' } else { '\.(zip|7z|exe)$' }
+        $ga = Resolve-GitHubAsset -PageUrl $url -Pattern $pattern
+        if ($ga) { $url = $ga.Url; $name = $ga.Name; $expectedSha = $ga.Sha256 }
+        else { Write-Warn2 'Could not resolve GitHub asset; using manifest URL as-is.' }
+    }
+    elseif ($Item.checksum_url) {
+        $expectedSha = Get-ShaFromSumsUrl -SumsUrl $Item.checksum_url -FileName $name
+    }
+
+    # Download
+    if (-not (Invoke-Aria -Url $url -OutDir $dest -OutName $name)) {
+        Write-Err "Download failed: $($Item.name)  ($url)"
+        $script:failures += $Item.name; return
+    }
+    $file = Join-Path $dest $name
+
+    # Verify
+    $match = Test-Sha256 -Path $file -Expected $expectedSha
+    if ($match -eq $true)  { Write-Ok "SHA256 verified." }
+    elseif ($match -eq $false) {
+        Write-Err "SHA256 MISMATCH for $($Item.name). The file may be corrupt or the URL stale. Deleting."
+        Remove-Item $file -Force -ErrorAction SilentlyContinue
+        $script:failures += "$($Item.name) (hash mismatch)"; return
+    }
+    else {
+        if ($AcceptUnverified) { Write-Warn2 "No machine-readable checksum. Accepted (-AcceptUnverified). Verify manually: $($Item.checksum_page)" }
+        else { Write-Warn2 "No machine-readable checksum published. Re-run with -AcceptUnverified to keep it, after checking: $($Item.checksum_page)"; Remove-Item $file -Force -ErrorAction SilentlyContinue; return }
+    }
+
+    # Extract archives when asked (tools, or zipped ISOs)
+    if ($Item.extract -and $sevenZip -and ($name -match '\.(zip|7z)$')) {
+        $outSub = Join-Path $dest ($Item.id)
+        Write-Info "Extracting -> $outSub"
+        & $sevenZip x -y "-o$outSub" $file | Out-Null
+    }
+
+    $lock.items += @{ id=$Item.id; name=$Item.name; dest=$Item.dest; file=$name
+                      sha256=(Get-FileHash $file -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash }
+}
+
+# --- run -------------------------------------------------------------------
+$script:failures = @()
+
+if (-not $ToolsOnly) {
+    $isos = (Get-Manifest 'isos.json').isos
+    foreach ($i in $isos) {
+        if ($Only -and ($i.id -notin $Only)) { continue }
+        Get-Item -Item $i -Kind 'iso'
+    }
+}
+if (-not $IsoOnly) {
+    $tools = (Get-Manifest 'tools.json').tools
+    foreach ($t in $tools) {
+        if ($Only -and ($t.id -notin $Only)) { continue }
+        Get-Item -Item $t -Kind 'tool'
+    }
+}
+
+$lock | ConvertTo-Json -Depth 6 | Set-Content -Path $LockFile -Encoding UTF8
+Write-Step 'Download pass complete.'
+if ($script:failures.Count) {
+    Write-Warn2 "Items needing attention:"
+    $script:failures | ForEach-Object { Write-Info "  - $_" }
+}
+Write-Info "Staged under: $StagingDir"
+Write-Info "Lock file:    $LockFile"
+Write-Info 'Next: 03-build-winpe.ps1 (optional custom PE), then 04-deploy-payload.ps1.'
