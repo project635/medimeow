@@ -53,7 +53,7 @@ function Resolve-GitHubAsset {
     $api = "https://api.github.com/repos/$owner/$repo/releases/latest"
     try {
         $rel = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent'='Panacea' }
-    } catch { Write-Warn2 "GitHub API failed for $owner/$repo: $($_.Exception.Message)"; return $null }
+    } catch { Write-Warn2 "GitHub API failed for $owner/${repo}: $($_.Exception.Message)"; return $null }
     $asset = $rel.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
     if (-not $asset) { return $null }
     # Look for a checksum asset referencing our file

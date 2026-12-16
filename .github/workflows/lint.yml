@@ -36,3 +36,30 @@ jobs:
           Write-Host "PSScriptAnalyzer: $($errors.Count) error(s), $($warns.Count) warning(s)."
           if ($errors.Count -gt 0) { throw "Lint failed on $($errors.Count) error(s)." }
           Write-Host "No blocking errors."
+
+  # Windows PowerShell 5.1 parses more strictly than PowerShell 7 (pwsh). The lint
+  # job above runs on pwsh and will MISS 5.1-only parse errors like "$repo:" (read
+  # as a drive qualifier) or PS7-only operators. This job parse-checks every .ps1
+  # with the real Windows PowerShell 5.1 engine so those can't slip through.
+  parse51:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse-check every .ps1 with Windows PowerShell 5.1
+        shell: powershell   # on windows-latest this is Windows PowerShell 5.1, not pwsh
+        run: |
+          $fail = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$parseErrors) | Out-Null
+            if ($parseErrors) {
+              $fail++
+              Write-Host "PARSE ERRORS in $($_.FullName):" -ForegroundColor Red
+              $parseErrors | ForEach-Object { Write-Host "  line $($_.Extent.StartLineNumber): $($_.Message)" }
+            } else {
+              Write-Host "ok  $($_.Name)"
+            }
+          }
+          if ($fail -gt 0) { throw "$fail file(s) failed Windows PowerShell 5.1 parse." }
+          Write-Host "All .ps1 parse cleanly under Windows PowerShell 5.1."
