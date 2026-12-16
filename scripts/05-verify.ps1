@@ -1,4 +1,4 @@
-<#
+﻿<#
   05-verify.ps1
   Confirms the USB payload matches what was downloaded: re-hashes each ISO on the
   USB and compares to panacea.lock.json (written by 02). Reports missing / changed.

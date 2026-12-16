@@ -1,4 +1,4 @@
-<#
+﻿<#
   03-build-winpe.ps1   (RUN AS ADMINISTRATOR)
   Builds the custom "Panacea WinPE" ISO using the Microsoft ADK + WinPE add-on.
 

@@ -1,4 +1,4 @@
-<#
+﻿<#
   Panacea.Config.ps1
   Shared settings + helpers, dot-sourced by every build script.
   RENAME THE WHOLE PROJECT by changing $Panacea.Name below.

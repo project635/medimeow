@@ -1,4 +1,4 @@
-<#
+﻿<#
   Start-PanaceaMenu.ps1
   The launcher shown when Panacea WinPE boots. Console menu (robust in PE), driven
   by pe-tools.json. Finds each tool's exe (exact path first, then a glob search of

@@ -1,4 +1,4 @@
-<#
+﻿<#
   04-deploy-payload.ps1
   Copies the staged ISOs + tools, the Ventoy config/theme, and the docs onto the
   Ventoy data partition of the USB. Re-runnable (updates in place).

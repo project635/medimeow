@@ -1,4 +1,4 @@
-<#
+﻿<#
   02-download-isos.ps1
   Downloads every ISO (isos.json) and portable tool (tools.json) into .staging/,
   resumable and parallel via aria2, extracting archives and verifying checksums
@@ -23,6 +23,7 @@ param(
 
 . "$PSScriptRoot\Panacea.Config.ps1"
 Write-Step "$($Panacea.Name) — download ISOs + tools"
+Write-Info ("Parallel connections per file: $Jobs" + $(if ($AcceptUnverified) { '  |  accepting items with no published checksum' } else { '' }))
 
 $aria = Get-Command aria2c -ErrorAction SilentlyContinue
 if (-not $aria) { Write-Err 'aria2c not found. Run 00-prereqs.ps1 first.'; return }
@@ -63,7 +64,7 @@ function Resolve-GitHubAsset {
             $txt = (Invoke-WebRequest -Uri $sumAsset.browser_download_url -Headers @{ 'User-Agent'='Panacea' }).Content
             $line = ($txt -split "`n") | Where-Object { $_ -match [regex]::Escape($asset.name) } | Select-Object -First 1
             if ($line -match '([0-9a-fA-F]{64})') { $sha = $Matches[1] }
-        } catch { }
+        } catch { $sha = $null }   # no checksum asset on the release; leave unverified
     }
     return [pscustomobject]@{ Url=$asset.browser_download_url; Name=$asset.name; Sha256=$sha }
 }
@@ -82,7 +83,8 @@ function Get-ShaFromSumsUrl {
 }
 
 # Core fetch+verify+extract for one manifest entry.
-function Get-Item {
+# (Named Get-ManifestItem, not Get-Item, to avoid shadowing the built-in cmdlet.)
+function Get-ManifestItem {
     param($Item, $Kind)   # $Kind = 'iso' | 'tool'
     $dest = Join-Path $StagingDir $Item.dest
     $name = if ($Item.filename) { $Item.filename } else { "$($Item.id)" }
@@ -142,14 +144,14 @@ if (-not $ToolsOnly) {
     $isos = (Get-Manifest 'isos.json').isos
     foreach ($i in $isos) {
         if ($Only -and ($i.id -notin $Only)) { continue }
-        Get-Item -Item $i -Kind 'iso'
+        Get-ManifestItem -Item $i -Kind 'iso'
     }
 }
 if (-not $IsoOnly) {
     $tools = (Get-Manifest 'tools.json').tools
     foreach ($t in $tools) {
         if ($Only -and ($t.id -notin $Only)) { continue }
-        Get-Item -Item $t -Kind 'tool'
+        Get-ManifestItem -Item $t -Kind 'tool'
     }
 }
 

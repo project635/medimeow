@@ -1,4 +1,4 @@
-<#
+﻿<#
   00-prereqs.ps1
   Installs/verifies the build toolchain: Ventoy, aria2, 7-Zip, and the
   Windows ADK + WinPE add-on (needed only for the custom WinPE build).

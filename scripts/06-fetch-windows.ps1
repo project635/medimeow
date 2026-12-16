@@ -1,4 +1,4 @@
-<#
+﻿<#
   06-fetch-windows.ps1   (optional)
   Fetches an OFFICIAL Microsoft Windows 10/11 retail ISO straight into the
   90-Windows drop-in slot, using Fido (github.com/pbatard/Fido, MIT) — the same

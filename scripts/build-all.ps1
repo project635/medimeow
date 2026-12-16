@@ -29,6 +29,7 @@ Write-Host ""
 Write-Host "  ============================================" -ForegroundColor Cyan
 Write-Host "   $($Panacea.Name) build  v$($Panacea.Version)" -ForegroundColor Cyan
 Write-Host "  ============================================" -ForegroundColor Cyan
+Write-Info ("Mode: " + $(if ($Unattended) { 'unattended' } else { 'interactive' }) + $(if ($AcceptUnverified) { ' | accept-unverified downloads' } else { '' }))
 
 function Phase($title, $block) {
     Write-Host ""

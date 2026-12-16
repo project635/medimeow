@@ -1,4 +1,4 @@
-<#
+﻿<#
   01-flash-ventoy.ps1
   Installs Ventoy onto the target USB. THIS ERASES THE ENTIRE USB DISK.
 

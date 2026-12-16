@@ -1,4 +1,4 @@
-<#
+﻿<#
   Create-LocalAdmin.ps1   (runs inside Panacea WinPE)
   Tool-free offline access method: swaps the Ease-of-Access / Sticky Keys helper on
   the OFFLINE Windows install for cmd.exe, so that at the normal login screen you get
@@ -54,7 +54,7 @@ try {
     Pause2; return
 }
 
-function Swap-Helper {
+function Set-Helper {
     param([string]$HelperName)   # 'utilman.exe' or 'sethc.exe'
     $helper = Join-Path $sys $HelperName
     $backup = "$helper.panacea.bak"
@@ -81,11 +81,11 @@ while ($true) {
     Write-Host "    4. Show the at-login instructions again"
     Write-Host "    0. Back"
     switch ((Read-Host "`n  Select").Trim()) {
-        '1' { Swap-Helper 'utilman.exe'
+        '1' { Set-Helper 'utilman.exe'
               Write-Host "`n  NEXT: reboot into Windows, and at the login screen click the" -ForegroundColor Cyan
               Write-Host "  Ease-of-Access icon (bottom-right) — a SYSTEM command prompt opens." -ForegroundColor Cyan
             }
-        '2' { Swap-Helper 'sethc.exe'
+        '2' { Set-Helper 'sethc.exe'
               Write-Host "`n  NEXT: reboot into Windows, and at the login screen press SHIFT five" -ForegroundColor Cyan
               Write-Host "  times — a SYSTEM command prompt opens." -ForegroundColor Cyan
             }
