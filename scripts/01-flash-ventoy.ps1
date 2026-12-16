@@ -27,13 +27,15 @@ Write-Step "$($Panacea.Name) — flash Ventoy to USB"
 # --- Locate VentoyCLI.exe ---------------------------------------------------
 function Find-VentoyCli {
     param($Hint)
-    $candidates = @()
-    if ($Hint) { $candidates += Join-Path $Hint 'VentoyCLI.exe' }
-    # winget installs under Program Files\Ventoy or a versioned folder
-    $candidates += Get-ChildItem -Path "$env:ProgramFiles","${env:ProgramFiles(x86)}","$env:LOCALAPPDATA" `
-                    -Recurse -Filter 'VentoyCLI.exe' -ErrorAction SilentlyContinue |
-                    Select-Object -ExpandProperty FullName
-    return ($candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1)
+    if ($Hint) {
+        $h = Join-Path $Hint 'VentoyCLI.exe'
+        if (Test-Path $h) { return $h }
+        # Allow pointing at a parent folder that contains a ventoy-* subdirectory.
+        $sub = Get-ChildItem $Hint -Recurse -Filter 'VentoyCLI.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($sub) { return $sub.FullName }
+    }
+    # Shared resolver: checks .tools\ (auto-downloaded), PATH, winget dirs.
+    return (Get-ToolExe 'VentoyCLI.exe')
 }
 $cli = Find-VentoyCli -Hint $VentoyPath
 if (-not $cli) {

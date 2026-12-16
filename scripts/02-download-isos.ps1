@@ -25,10 +25,9 @@ param(
 Write-Step "$($Panacea.Name) — download ISOs + tools"
 Write-Info ("Parallel connections per file: $Jobs" + $(if ($AcceptUnverified) { '  |  accepting items with no published checksum' } else { '' }))
 
-$aria = Get-Command aria2c -ErrorAction SilentlyContinue
-if (-not $aria) { Write-Err 'aria2c not found. Run 00-prereqs.ps1 first.'; return }
-$sevenZip = @("$env:ProgramFiles\7-Zip\7z.exe","${env:ProgramFiles(x86)}\7-Zip\7z.exe") |
-            Where-Object { Test-Path $_ } | Select-Object -First 1
+$aria = Get-ToolExe 'aria2c.exe'
+if (-not $aria) { Write-Err 'aria2 not found. Run 00-prereqs.ps1 first.'; return }
+$sevenZip = Get-ToolExe '7z.exe'; if (-not $sevenZip) { $sevenZip = Get-ToolExe '7zr.exe' }
 
 New-Item -ItemType Directory -Force -Path $StagingDir | Out-Null
 $lock = @{ generated = (Get-Date).ToString('o'); items = @() }
@@ -38,7 +37,7 @@ $lock = @{ generated = (Get-Date).ToString('o'); items = @() }
 function Invoke-Aria {
     param($Url, $OutDir, $OutName)
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-    & $aria.Source --continue=true --max-connection-per-server=$Jobs --split=$Jobs `
+    & $aria --continue=true --max-connection-per-server=$Jobs --split=$Jobs `
         --max-tries=5 --retry-wait=3 --console-log-level=warn --summary-interval=10 `
         --auto-file-renaming=false --allow-overwrite=true `
         --dir=$OutDir --out=$OutName $Url
@@ -126,11 +125,19 @@ function Get-ManifestItem {
         else { Write-Warn2 "No machine-readable checksum published. Re-run with -AcceptUnverified to keep it, after checking: $($Item.checksum_page)"; Remove-Item $file -Force -ErrorAction SilentlyContinue; return }
     }
 
-    # Extract archives when asked (tools, or zipped ISOs)
-    if ($Item.extract -and $sevenZip -and ($name -match '\.(zip|7z)$')) {
+    # Extract archives when asked (tools, or zipped ISOs).
+    # .zip uses built-in Expand-Archive (no 7-Zip needed); .7z uses 7-Zip/7zr.
+    if ($Item.extract -and ($name -match '\.(zip|7z)$')) {
         $outSub = Join-Path $dest ($Item.id)
         Write-Info "Extracting -> $outSub"
-        & $sevenZip x -y "-o$outSub" $file | Out-Null
+        if ($name -match '\.zip$') {
+            try { Expand-Archive -Path $file -DestinationPath $outSub -Force }
+            catch { if ($sevenZip) { & $sevenZip x -y "-o$outSub" $file | Out-Null } else { Write-Warn2 "Could not extract $name (no 7-Zip)." } }
+        } elseif ($sevenZip) {
+            & $sevenZip x -y "-o$outSub" $file | Out-Null
+        } else {
+            Write-Warn2 "7-Zip/7zr not available to extract $name."
+        }
     }
 
     $lock.items += @{ id=$Item.id; name=$Item.name; dest=$Item.dest; file=$name

@@ -1,10 +1,15 @@
 ﻿<#
   00-prereqs.ps1
-  Installs/verifies the build toolchain: Ventoy, aria2, 7-Zip, and the
-  Windows ADK + WinPE add-on (needed only for the custom WinPE build).
+  Verifies/installs the build toolchain:
+    - Ventoy, aria2, 7-Zip  -> downloaded directly into .tools\  (reliable under admin)
+    - Windows ADK + WinPE add-on -> winget (machine-scope; works elevated)
 
-  Uses winget when available (cleanest). Falls back to printing manual
-  download links. Safe to re-run — it only installs what's missing.
+  Why not winget for all of them? winget refuses USER-scope packages (Ventoy, aria2,
+  7-Zip ship as user-scope) when PowerShell is elevated — and the rest of the build
+  requires elevation. Downloading the portable tools ourselves sidesteps that entirely
+  and puts them where every Panacea script already looks (.tools\).
+
+  Safe to re-run — it only fetches what's missing.
 #>
 [CmdletBinding()]
 param(
@@ -14,50 +19,57 @@ param(
 . "$PSScriptRoot\Panacea.Config.ps1"
 Assert-Admin
 Write-Step "$($Panacea.Name) — checking build prerequisites"
+New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
 
-# winget IDs for the toolchain. ADK + PE add-on are separate packages.
-$pkgs = @(
-    @{ Id='Ventoy.Ventoy';            Name='Ventoy';              Cmd=$null     },
-    @{ Id='aria2.aria2';              Name='aria2 (downloader)';  Cmd='aria2c'  },
-    @{ Id='7zip.7zip';                Name='7-Zip';               Cmd=$null     }
-)
+# --- Ventoy (portable, direct download) ------------------------------------
+Write-Step 'Ventoy (bootable USB tool)'
+if (Get-ToolExe 'VentoyCLI.exe') { Write-Ok 'Ventoy already present.' }
+else {
+    $u = Get-LatestGithubAssetUrl -Repo 'ventoy/Ventoy' -Pattern 'ventoy-.*-windows\.zip'
+    if (Install-LocalZipTool -Name 'ventoy' -Url $u) { Write-Ok 'Ventoy downloaded to .tools\ventoy.' }
+    else { Write-Warn2 'Could not auto-download Ventoy. Get the Windows zip from https://www.ventoy.net/en/download.html and pass -VentoyPath to 01-flash-ventoy.ps1.' }
+}
+
+# --- aria2 (resumable downloader, direct download) -------------------------
+Write-Step 'aria2 (downloader)'
+if (Get-ToolExe 'aria2c.exe') { Write-Ok 'aria2 already present.' }
+else {
+    $u = Get-LatestGithubAssetUrl -Repo 'aria2/aria2' -Pattern 'aria2-.*-win-64bit-build1\.zip'
+    if (Install-LocalZipTool -Name 'aria2' -Url $u) { Write-Ok 'aria2 downloaded to .tools\aria2.' }
+    else { Write-Warn2 'Could not auto-download aria2. Get it from https://github.com/aria2/aria2/releases' }
+}
+
+# --- 7-Zip (for .7z tool payloads; .zip uses built-in Expand-Archive) ------
+Write-Step '7-Zip'
+$sz = Get-ToolExe '7z.exe'; if (-not $sz) { $sz = Get-ToolExe '7zr.exe' }
+if ($sz) { Write-Ok "7-Zip present: $sz" }
+else {
+    # 7zr.exe is a standalone console build that extracts .7z with no install.
+    $dir = Join-Path $ToolsDir '7zip'
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    try {
+        Invoke-WebRequest -Uri 'https://www.7-zip.org/a/7zr.exe' -OutFile (Join-Path $dir '7zr.exe') -Headers @{ 'User-Agent'='Panacea' }
+        Write-Ok '7zr.exe downloaded to .tools\7zip.'
+    } catch { Write-Warn2 'Could not download 7-Zip. .7z tool payloads may not extract; .zip payloads still work via Expand-Archive.' }
+}
+
+# --- Windows ADK + WinPE add-on (winget, machine scope) --------------------
 if (-not $SkipADK) {
-    $pkgs += @{ Id='Microsoft.WindowsADK'; Name='Windows ADK';          Cmd=$null }
-    $pkgs += @{ Id='Microsoft.ADKPEAddon'; Name='Windows PE add-on';    Cmd=$null }
-}
-
-$haveWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)
-if (-not $haveWinget) {
-    Write-Warn2 'winget not found. Install "App Installer" from the Microsoft Store, or install the items below manually:'
-    foreach ($p in $pkgs) { Write-Info "  - $($p.Name)" }
-    Write-Info '  Ventoy:   https://www.ventoy.net/en/download.html'
-    Write-Info '  aria2:    https://github.com/aria2/aria2/releases'
-    Write-Info '  7-Zip:    https://www.7-zip.org/'
-    Write-Info '  ADK+PE:   https://learn.microsoft.com/windows-hardware/get-started/adk-install'
-    return
-}
-
-foreach ($p in $pkgs) {
-    Write-Step "Ensuring: $($p.Name)"
-    # Already present? (winget list is the reliable check)
-    $installed = winget list --id $p.Id --exact 2>$null | Select-String $p.Id
-    if ($installed) {
-        Write-Ok "$($p.Name) already installed."
-        continue
+    $haveWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)
+    foreach ($id in @('Microsoft.WindowsADK','Microsoft.ADKPEAddon')) {
+        Write-Step "Ensuring: $id"
+        if (-not $haveWinget) { Write-Warn2 "winget not found. Install the ADK + 'Windows PE add-on' manually: https://learn.microsoft.com/windows-hardware/get-started/adk-install"; break }
+        $installed = winget list --id $id --exact 2>$null | Select-String $id
+        if ($installed) { Write-Ok "$id already installed."; continue }
+        winget install --id $id --exact --scope machine --accept-source-agreements --accept-package-agreements -h
+        if ($LASTEXITCODE -eq 0) { Write-Ok "$id installed." }
+        else { Write-Warn2 "winget returned $LASTEXITCODE for $id. If 03-build-winpe.ps1 later fails, install the ADK + WinPE add-on manually." }
     }
-    Write-Info "Installing $($p.Name) via winget..."
-    winget install --id $p.Id --exact --accept-source-agreements --accept-package-agreements -h
-    if ($LASTEXITCODE -eq 0) { Write-Ok "$($p.Name) installed." }
-    else { Write-Warn2 "winget returned $LASTEXITCODE for $($p.Name). Install it manually if the build later fails." }
-}
-
-# Confirm the ADK WinPE tooling is actually on PATH-ish locations the build script expects.
-if (-not $SkipADK) {
     $adkRoot = "${env:ProgramFiles(x86)}\Windows Kits\10\Assessment and Deployment Kit"
     $copype  = Join-Path $adkRoot 'Windows Preinstallation Environment\copype.cmd'
-    if (Test-Path $copype) { Write-Ok "ADK WinPE tooling found: $copype" }
-    else { Write-Warn2 "ADK WinPE add-on not detected yet. If 03-build-winpe.ps1 fails, reboot and re-run, or install the 'Windows PE add-on for the ADK' manually." }
+    if (Test-Path $copype) { Write-Ok "ADK WinPE tooling found." }
+    else { Write-Warn2 "ADK WinPE add-on not detected yet. Install the 'Windows PE add-on for the ADK' if 03 fails." }
 }
 
 Write-Step 'Prerequisites check complete.'
-Write-Info 'Next: 01-flash-ventoy.ps1 to prepare the USB.'
+Write-Info 'Portable tools live in .tools\ ; next: 01-flash-ventoy.ps1.'

@@ -10,3 +10,6 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.swp
+
+# Portable build tools downloaded by 00-prereqs
+.tools/
