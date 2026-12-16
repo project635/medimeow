@@ -77,7 +77,7 @@ if (-not $SkipDocs) {
     Write-Step 'Copying documentation'
     $docSrc = Join-Path $RepoRoot 'docs'
     if (Test-Path $docSrc) { Copy-Item "$docSrc\*" $docsBase -Recurse -Force }
-    Copy-Item (Join-Path $PwResetDir 'RESET-GUIDE.*') $docsBase -Force -ErrorAction SilentlyContinue
+    Copy-Item (Join-Path $PwResetDir '*-GUIDE.*') $docsBase -Force -ErrorAction SilentlyContinue  # RESET-GUIDE + ADD-ADMIN-GUIDE
     Write-Ok 'Docs copied.'
 }
 

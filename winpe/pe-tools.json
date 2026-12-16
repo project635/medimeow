@@ -4,11 +4,11 @@
 
   "sections": [
     {
-      "title": "Password Tools",
+      "title": "Password & Administrator Tools",
       "items": [
-        { "name": "NTPWEdit — edit local account passwords", "category": "passwordreset", "id": "ntpwedit", "exe": "NTPWEdit.exe", "match": "ntpwed*.exe" },
-        { "name": "Lazesoft — password recovery / create admin", "category": "passwordreset", "id": "lazesoft", "exe": "", "match": "*ecovery*.exe" },
-        { "name": "Enable SYSTEM cmd at login (utilman swap)", "script": "Create-LocalAdmin.ps1" }
+        { "name": "NTPWEdit — reset password / enable built-in Administrator", "category": "passwordreset", "id": "ntpwedit", "exe": "NTPWEdit.exe", "match": "ntpwed*.exe" },
+        { "name": "Lazesoft — reset password / add administrator account", "category": "passwordreset", "id": "lazesoft", "exe": "", "match": "*ecovery*.exe" },
+        { "name": "Add administrator via SYSTEM prompt at login", "script": "Create-LocalAdmin.ps1" }
       ]
     },
     {

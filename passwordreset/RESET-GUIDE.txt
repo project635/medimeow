@@ -4,6 +4,11 @@ Reset or recover access to a local Windows account on a machine you own
 or are authorized to service. Three methods, easiest first. Read the two
 caveats before you start.
 
+  Need to add or enable an administrator instead of resetting a
+  password? See ADD-ADMIN-GUIDE — it covers enabling the built-in
+  Administrator offline (instant, no new account) and creating a new
+  named local admin.
+
 ------------------------------------------------------------------------
 
 Read first — the two things that actually stop you
