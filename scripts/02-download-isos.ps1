@@ -44,9 +44,12 @@ $lock = @{ generated = (Get-Date).ToString('o'); items = @() }
 function Invoke-Aria {
     param($Url, $OutDir, $OutName)
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+    # A browser User-Agent + redirect following is needed for SourceForge and some
+    # vendor hosts, which reject aria2's default UA. --check-certificate stays on.
     & $aria --continue=true --max-connection-per-server=$Jobs --split=$Jobs `
         --max-tries=5 --retry-wait=3 --console-log-level=warn --summary-interval=10 `
-        --auto-file-renaming=false --allow-overwrite=true `
+        --auto-file-renaming=false --allow-overwrite=true --max-redirect=20 `
+        --user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)" --referer="$Url" `
         --dir=$OutDir --out=$OutName $Url
     return ($LASTEXITCODE -eq 0)
 }

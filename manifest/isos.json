@@ -9,20 +9,18 @@
     "script requires -AcceptUnverified to proceed for that single item.",
     "dest = folder under <USB>/ISO/ ; must match the categories referenced by config/ventoy.json."
   ],
-
   "categories": {
-    "00-WinPE":   "Windows PE rescue environments",
-    "10-Rescue":  "Linux rescue + offline password reset",
-    "20-Disk":    "Partitioning, cloning, imaging, data recovery",
-    "30-Diag":    "Hardware diagnostics (RAM, disk, stress)",
-    "40-Linux":   "Full live Linux distros",
-    "50-Wipe":    "Secure disk erasure (DESTRUCTIVE)",
-    "60-AV":      "Offline antivirus rescue disks",
-    "70-Boot":    "Bootloader / UEFI repair helpers",
-    "80-DOS":     "DOS environment for BIOS/firmware flashing",
+    "00-WinPE": "Windows PE rescue environments",
+    "10-Rescue": "Linux rescue + offline password reset",
+    "20-Disk": "Partitioning, cloning, imaging, data recovery",
+    "30-Diag": "Hardware diagnostics (RAM, disk, stress)",
+    "40-Linux": "Full live Linux distros",
+    "50-Wipe": "Secure disk erasure (DESTRUCTIVE)",
+    "60-AV": "Offline antivirus rescue disks",
+    "70-Boot": "Bootloader / UEFI repair helpers",
+    "80-DOS": "DOS environment for BIOS/firmware flashing",
     "90-Windows": "Your own Windows install media (drop-in, not downloaded)"
   },
-
   "isos": [
     {
       "id": "panacea-pe",
@@ -51,7 +49,7 @@
       "dest": "10-Rescue",
       "filename": "systemrescue.iso",
       "version": "latest-stable",
-      "url": "https://sourceforge.net/projects/systemrescuecd/files/sysresccd-x86/latest/download",
+      "url": "https://sourceforge.net/projects/systemrescuecd/files/latest/download",
       "checksum_page": "https://www.system-rescue.org/Download/",
       "checksum_url": "https://www.system-rescue.org/releases/",
       "size_gb": 0.9,
@@ -63,7 +61,7 @@
       "dest": "20-Disk",
       "filename": "gparted-live.iso",
       "version": "latest-stable",
-      "url": "https://sourceforge.net/projects/gparted/files/gparted-live-stable/latest/download",
+      "url": "https://sourceforge.net/projects/gparted/files/latest/download",
       "checksum_page": "https://gparted.org/download.php",
       "checksum_url": null,
       "size_gb": 0.5
@@ -74,7 +72,7 @@
       "dest": "20-Disk",
       "filename": "clonezilla.iso",
       "version": "latest-stable",
-      "url": "https://sourceforge.net/projects/clonezilla/files/clonezilla_live_stable/latest/download",
+      "url": "https://sourceforge.net/projects/clonezilla/files/latest/download",
       "checksum_page": "https://clonezilla.org/downloads.php",
       "checksum_url": null,
       "size_gb": 0.4
@@ -133,9 +131,9 @@
       "dest": "40-Linux",
       "filename": "kali-live.iso",
       "version": "latest",
-      "url": "https://cdimage.kali.org/current/kali-linux-current-live-amd64.iso",
+      "url": "https://cdimage.kali.org/kali-weekly/kali-linux-kali-weekly-live-amd64.iso",
       "checksum_page": "https://www.kali.org/get-kali/#kali-live",
-      "checksum_url": "https://cdimage.kali.org/current/SHA256SUMS",
+      "checksum_url": "https://cdimage.kali.org/kali-weekly/SHA256SUMS",
       "size_gb": 4.0,
       "note": "Security toolkit live environment."
     },
@@ -194,9 +192,9 @@
       "dest": "70-Boot",
       "filename": "supergrub2.iso",
       "version": "latest",
-      "url": "https://github.com/supergrub/supergrub2/releases/latest",
+      "url": "https://sourceforge.net/projects/supergrub2/files/latest/download",
       "checksum_page": "https://www.supergrubdisk.org/",
-      "checksum_url": "github-release-assets",
+      "checksum_url": null,
       "size_gb": 0.03,
       "note": "Boots an OS whose bootloader is broken — triage before repair."
     },
@@ -213,7 +211,6 @@
       "note": "DOS environment for BIOS/firmware flashing from bootable media."
     }
   ],
-
   "dropin_only": [
     {
       "name": "Windows 10/11 install media",
