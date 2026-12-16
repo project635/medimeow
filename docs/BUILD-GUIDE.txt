@@ -1,14 +1,15 @@
 Panacea — Build Guide
 
 Complete, step-by-step build on a Windows machine. Budget 1–3 hours
-mostly spent downloading 40–60 GB, plus ~15 min building WinPE.
+mostly spent downloading (~22 GB of ISOs/tools; ~28 GB if you add a
+Windows ISO), plus ~15 min building WinPE.
 
 ------------------------------------------------------------------------
 
 0. Before you start
 
 Hardware - A 64 GB or larger USB 3.x flash drive. (32 GB only fits a
-lean subset.) The whole drive is erased. - The build PC needs ~80 GB
+lean subset.) The whole drive is erased. - The build PC needs ~60 GB
 free scratch space for downloads + the WinPE build tree.
 
 Software (installed for you by 00-prereqs.ps1) - Ventoy — boot engine -

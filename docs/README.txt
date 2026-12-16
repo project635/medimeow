@@ -76,8 +76,12 @@ From an elevated PowerShell, with a blank 64GB+ USB 3.x drive inserted:
 
 It walks you through: prerequisites → flash Ventoy (erases the USB) →
 download everything → build your WinPE → deploy → verify. Each phase
-pauses for confirmation. See BUILD-GUIDE for the detail and for running
-phases individually.
+pauses for confirmation. See docs/QUICKSTART for the seven-step runbook,
+or docs/BUILD-GUIDE for full detail and running phases individually.
+
+Prefer one file to write with Rufus instead of an assembled stick? See
+single-image/SINGLE-IMAGE-GUIDE — a single .iso (Linux rescue tools) or
+a single .img (the full toolkit, WinPE included).
 
 ------------------------------------------------------------------------
 
