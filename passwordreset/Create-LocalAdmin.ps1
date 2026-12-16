@@ -54,7 +54,7 @@ try {
     Pause2; return
 }
 
-function Set-Helper {
+function Enable-LoginShell {
     param([string]$HelperName)   # 'utilman.exe' or 'sethc.exe'
     $helper = Join-Path $sys $HelperName
     $backup = "$helper.panacea.bak"
@@ -81,11 +81,11 @@ while ($true) {
     Write-Host "    4. Show the at-login instructions again"
     Write-Host "    0. Back"
     switch ((Read-Host "`n  Select").Trim()) {
-        '1' { Set-Helper 'utilman.exe'
+        '1' { Enable-LoginShell 'utilman.exe'
               Write-Host "`n  NEXT: reboot into Windows, and at the login screen click the" -ForegroundColor Cyan
               Write-Host "  Ease-of-Access icon (bottom-right) — a SYSTEM command prompt opens." -ForegroundColor Cyan
             }
-        '2' { Set-Helper 'sethc.exe'
+        '2' { Enable-LoginShell 'sethc.exe'
               Write-Host "`n  NEXT: reboot into Windows, and at the login screen press SHIFT five" -ForegroundColor Cyan
               Write-Host "  times — a SYSTEM command prompt opens." -ForegroundColor Cyan
             }
