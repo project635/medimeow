@@ -38,7 +38,7 @@ if (-not (Test-Path $fido)) {
         $rel = Invoke-RestMethod 'https://api.github.com/repos/pbatard/Fido/releases/latest' -Headers @{ 'User-Agent'='Panacea' }
         $asset = $rel.assets | Where-Object name -eq 'Fido.ps1' | Select-Object -First 1
         $url = if ($asset) { $asset.browser_download_url } else { 'https://raw.githubusercontent.com/pbatard/Fido/master/Fido.ps1' }
-        Invoke-WebRequest $url -OutFile $fido -Headers @{ 'User-Agent'='Panacea' }
+        Invoke-WebRequest -UseBasicParsing $url -OutFile $fido -Headers @{ 'User-Agent'='Panacea' }
         Write-Ok "Fido.ps1 saved."
     } catch { Write-Err "Could not download Fido.ps1: $($_.Exception.Message)"; return }
 }

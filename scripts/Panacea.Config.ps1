@@ -95,7 +95,7 @@ function Install-LocalZipTool {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $zip = Join-Path $dir "$Name.zip"
     try {
-        Invoke-WebRequest -Uri $Url -OutFile $zip -Headers @{ 'User-Agent'='Panacea' }
+        Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $zip -Headers @{ 'User-Agent'='Panacea' }
         Expand-Archive -Path $zip -DestinationPath $dir -Force
         Remove-Item $zip -Force -ErrorAction SilentlyContinue
         return $true

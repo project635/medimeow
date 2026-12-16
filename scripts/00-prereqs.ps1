@@ -48,7 +48,7 @@ else {
     $dir = Join-Path $ToolsDir '7zip'
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     try {
-        Invoke-WebRequest -Uri 'https://www.7-zip.org/a/7zr.exe' -OutFile (Join-Path $dir '7zr.exe') -Headers @{ 'User-Agent'='Panacea' }
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://www.7-zip.org/a/7zr.exe' -OutFile (Join-Path $dir '7zr.exe') -Headers @{ 'User-Agent'='Panacea' }
         Write-Ok '7zr.exe downloaded to .tools\7zip.'
     } catch { Write-Warn2 'Could not download 7-Zip. .7z tool payloads may not extract; .zip payloads still work via Expand-Archive.' }
 }

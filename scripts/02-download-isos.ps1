@@ -6,10 +6,16 @@
 
   Nothing copyrighted is bundled with Panacea — this fetches from official sources.
 
+  Checksums: items with a machine-readable checksum (Ubuntu/Kali SHA256SUMS, some
+  GitHub releases) are verified and a MISMATCH is always discarded. Most projects
+  publish only an HTML checksum page we can't parse — those are kept by default with
+  a "verify manually" warning. Use -StrictChecksum to discard unverifiable items.
+
   Params:
     -IsoOnly / -ToolsOnly   limit scope
     -Only id1,id2           fetch just these manifest ids
-    -AcceptUnverified       proceed past items that publish no machine-readable checksum
+    -StrictChecksum         discard any item with no machine-readable checksum
+    -AcceptUnverified       (compat; keeping unverified items is already the default)
     -Jobs <n>               parallel connections per file (default 16)
 #>
 [CmdletBinding()]
@@ -17,13 +23,14 @@ param(
     [switch]$IsoOnly,
     [switch]$ToolsOnly,
     [string[]]$Only,
-    [switch]$AcceptUnverified,
+    [switch]$AcceptUnverified,   # kept for compatibility; keeping unverified items is now the default
+    [switch]$StrictChecksum,     # discard any item that has no machine-readable checksum
     [int]$Jobs = 16
 )
 
 . "$PSScriptRoot\Panacea.Config.ps1"
 Write-Step "$($Panacea.Name) — download ISOs + tools"
-Write-Info ("Parallel connections per file: $Jobs" + $(if ($AcceptUnverified) { '  |  accepting items with no published checksum' } else { '' }))
+Write-Info ("Parallel connections per file: $Jobs" + $(if ($StrictChecksum) { '  |  STRICT: discarding items with no machine-readable checksum' } elseif ($AcceptUnverified) { '  |  keeping unverified items' } else { '  |  unverified items kept with a warning' }))
 
 $aria = Get-ToolExe 'aria2c.exe'
 if (-not $aria) { Write-Err 'aria2 not found. Run 00-prereqs.ps1 first.'; return }
@@ -60,7 +67,7 @@ function Resolve-GitHubAsset {
     $sha = $null
     if ($sumAsset) {
         try {
-            $txt = (Invoke-WebRequest -Uri $sumAsset.browser_download_url -Headers @{ 'User-Agent'='Panacea' }).Content
+            $txt = (Invoke-WebRequest -UseBasicParsing -Uri $sumAsset.browser_download_url -Headers @{ 'User-Agent'='Panacea' }).Content
             $line = ($txt -split "`n") | Where-Object { $_ -match [regex]::Escape($asset.name) } | Select-Object -First 1
             if ($line -match '([0-9a-fA-F]{64})') { $sha = $Matches[1] }
         } catch { $sha = $null }   # no checksum asset on the release; leave unverified
@@ -74,7 +81,7 @@ function Get-ShaFromSumsUrl {
     if ([string]::IsNullOrWhiteSpace($SumsUrl)) { return $null }
     if ($SumsUrl -eq 'github-release-assets') { return $null }   # handled elsewhere
     try {
-        $txt = (Invoke-WebRequest -Uri $SumsUrl -Headers @{ 'User-Agent'='Panacea' }).Content
+        $txt = (Invoke-WebRequest -UseBasicParsing -Uri $SumsUrl -Headers @{ 'User-Agent'='Panacea' }).Content
         $line = ($txt -split "`n") | Where-Object { $_ -match [regex]::Escape($FileName) } | Select-Object -First 1
         if ($line -match '([0-9a-fA-F]{64})') { return $Matches[1] }
     } catch { Write-Warn2 "Could not read checksum file: $SumsUrl" }
@@ -121,8 +128,14 @@ function Get-ManifestItem {
         $script:failures += "$($Item.name) (hash mismatch)"; return
     }
     else {
-        if ($AcceptUnverified) { Write-Warn2 "No machine-readable checksum. Accepted (-AcceptUnverified). Verify manually: $($Item.checksum_page)" }
-        else { Write-Warn2 "No machine-readable checksum published. Re-run with -AcceptUnverified to keep it, after checking: $($Item.checksum_page)"; Remove-Item $file -Force -ErrorAction SilentlyContinue; return }
+        # No machine-readable checksum. Keep it by default (most official projects
+        # publish only an HTML checksum page we can't parse); discard only in strict mode.
+        if ($StrictChecksum) {
+            Write-Warn2 "No machine-readable checksum; -StrictChecksum set, discarding. Verify manually: $($Item.checksum_page)"
+            Remove-Item $file -Force -ErrorAction SilentlyContinue; return
+        } else {
+            Write-Warn2 "Kept UNVERIFIED (no machine-readable checksum). Verify against: $($Item.checksum_page)"
+        }
     }
 
     # Extract archives when asked (tools, or zipped ISOs).
