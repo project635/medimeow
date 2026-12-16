@@ -44,11 +44,12 @@ $lock = @{ generated = (Get-Date).ToString('o'); items = @() }
 function Invoke-Aria {
     param($Url, $OutDir, $OutName)
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-    # A browser User-Agent + redirect following is needed for SourceForge and some
-    # vendor hosts, which reject aria2's default UA. --check-certificate stays on.
+    # A browser User-Agent is needed for SourceForge and some vendor hosts, which
+    # reject aria2's default UA. aria2 follows redirects automatically (there is no
+    # --max-redirect option). --check-certificate stays on.
     & $aria --continue=true --max-connection-per-server=$Jobs --split=$Jobs `
         --max-tries=5 --retry-wait=3 --console-log-level=warn --summary-interval=10 `
-        --auto-file-renaming=false --allow-overwrite=true --max-redirect=20 `
+        --auto-file-renaming=false --allow-overwrite=true `
         --user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)" --referer="$Url" `
         --dir=$OutDir --out=$OutName $Url
     return ($LASTEXITCODE -eq 0)
@@ -63,7 +64,21 @@ function Resolve-GitHubAsset {
     try {
         $rel = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent'='Panacea' }
     } catch { Write-Warn2 "GitHub API failed for $owner/${repo}: $($_.Exception.Message)"; return $null }
-    $asset = $rel.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+    # Of the assets matching the type pattern, pick the best Windows 64-bit one.
+    # Scoring avoids the classic wrong picks: arm64 builds, translation packs, debug
+    # symbols, and source archives.
+    $cands = $rel.assets | Where-Object { $_.name -match $Pattern }
+    if (-not $cands) { return $null }
+    $asset = $cands | Sort-Object @{Expression={
+        $n = $_.name.ToLower(); $s = 0
+        if ($n -match 'x64|amd64|win64|x86_64|64bit|64-bit') { $s += 10 }
+        if ($n -match 'portable') { $s += 4 }
+        if ($n -match 'win|windows') { $s += 2 }
+        if ($n -match 'arm') { $s -= 20 }
+        if ($n -match 'translation|lang|debug|symbol|\.sig$|source|src') { $s -= 20 }
+        if ($n -match 'setup|installer') { $s -= 1 }   # prefer portable/zip over installer
+        -$s   # Sort ascending, so negate to put the highest score first
+    }} | Select-Object -First 1
     if (-not $asset) { return $null }
     # Look for a checksum asset referencing our file
     $sumAsset = $rel.assets | Where-Object { $_.name -match '(sha256|SHA256SUMS|checksums?)' } | Select-Object -First 1
