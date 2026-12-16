@@ -1,0 +1,38 @@
+name: Lint PowerShell
+
+# Runs PSScriptAnalyzer on every push/PR that touches a .ps1 file.
+# Fails the build on Errors (real bugs); Warnings are printed for review but
+# don't block, so the badge stays honest without nagging on style.
+on:
+  push:
+    paths: ['**.ps1', '.github/workflows/lint.yml', 'PSScriptAnalyzerSettings.psd1']
+  pull_request:
+    paths: ['**.ps1']
+  workflow_dispatch:
+
+jobs:
+  pssa:
+    runs-on: ubuntu-latest   # GitHub runners ship PowerShell (pwsh) preinstalled
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+
+      - name: Analyze
+        shell: pwsh
+        run: |
+          $findings = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          if ($findings) {
+            $findings | Sort-Object Severity, ScriptName, Line |
+              Format-Table Severity, @{n='File';e={Split-Path $_.ScriptName -Leaf}}, Line, RuleName -AutoSize |
+              Out-String -Width 220 | Write-Host
+          }
+          $errors = @($findings | Where-Object Severity -eq 'Error')
+          $warns  = @($findings | Where-Object Severity -eq 'Warning')
+          Write-Host "PSScriptAnalyzer: $($errors.Count) error(s), $($warns.Count) warning(s)."
+          if ($errors.Count -gt 0) { throw "Lint failed on $($errors.Count) error(s)." }
+          Write-Host "No blocking errors."
