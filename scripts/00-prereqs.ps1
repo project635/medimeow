@@ -56,7 +56,7 @@ else {
 # --- Windows ADK + WinPE add-on (winget, machine scope) --------------------
 if (-not $SkipADK) {
     $haveWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)
-    foreach ($id in @('Microsoft.WindowsADK','Microsoft.ADKPEAddon')) {
+    foreach ($id in @('Microsoft.WindowsADK','Microsoft.WindowsADK.WinPEAddon')) {
         Write-Step "Ensuring: $id"
         if (-not $haveWinget) { Write-Warn2 "winget not found. Install the ADK + 'Windows PE add-on' manually: https://learn.microsoft.com/windows-hardware/get-started/adk-install"; break }
         $installed = winget list --id $id --exact 2>$null | Select-String $id
