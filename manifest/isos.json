@@ -53,7 +53,9 @@
       "checksum_page": "https://www.system-rescue.org/Download/",
       "checksum_url": "https://www.system-rescue.org/releases/",
       "size_gb": 0.9,
-      "note": "Arch-based rescue. Ships chntpw for offline Windows password reset — the primary CLI reset path."
+      "note": "Arch-based rescue. Ships chntpw for offline Windows password reset — the primary CLI reset path.",
+      "manual": true,
+      "manual_page": "https://www.system-rescue.org/Download/"
     },
     {
       "id": "gparted-live",
@@ -64,7 +66,9 @@
       "url": "https://sourceforge.net/projects/gparted/files/latest/download",
       "checksum_page": "https://gparted.org/download.php",
       "checksum_url": null,
-      "size_gb": 0.5
+      "size_gb": 0.5,
+      "manual": true,
+      "manual_page": "https://gparted.org/download.php"
     },
     {
       "id": "clonezilla",
@@ -75,7 +79,9 @@
       "url": "https://sourceforge.net/projects/clonezilla/files/latest/download",
       "checksum_page": "https://clonezilla.org/downloads.php",
       "checksum_url": null,
-      "size_gb": 0.4
+      "size_gb": 0.4,
+      "manual": true,
+      "manual_page": "https://clonezilla.org/downloads.php"
     },
     {
       "id": "rescuezilla",
@@ -99,7 +105,9 @@
       "checksum_page": "https://www.memtest.org/",
       "checksum_url": null,
       "size_gb": 0.01,
-      "note": "Open-source RAM test. Download page serves a versioned ISO zip; script extracts the .iso."
+      "note": "Open-source RAM test. Download page serves a versioned ISO zip; script extracts the .iso.",
+      "manual": true,
+      "manual_page": "https://www.memtest.org/"
     },
     {
       "id": "memtest86-passmark",
@@ -111,7 +119,9 @@
       "checksum_page": "https://www.memtest86.com/download.htm",
       "checksum_url": null,
       "size_gb": 0.3,
-      "note": "Free edition. Zip contains a USB image; script extracts the bootable image."
+      "note": "Free edition. Zip contains a USB image; script extracts the bootable image.",
+      "manual": true,
+      "manual_page": "https://www.memtest86.com/download.htm"
     },
     {
       "id": "ubuntu-desktop",
@@ -123,7 +133,9 @@
       "checksum_page": "https://releases.ubuntu.com/24.04/",
       "checksum_url": "https://releases.ubuntu.com/24.04/SHA256SUMS",
       "size_gb": 5.8,
-      "note": "Full live desktop for data recovery / general use. Bump path when a newer LTS ships."
+      "note": "Full live desktop for data recovery / general use. Bump path when a newer LTS ships.",
+      "manual": true,
+      "manual_page": "https://ubuntu.com/download/desktop"
     },
     {
       "id": "kali-live",
@@ -135,7 +147,9 @@
       "checksum_page": "https://www.kali.org/get-kali/#kali-live",
       "checksum_url": "https://cdimage.kali.org/kali-weekly/SHA256SUMS",
       "size_gb": 4.0,
-      "note": "Security toolkit live environment."
+      "note": "Security toolkit live environment.",
+      "manual": true,
+      "manual_page": "https://www.kali.org/get-kali/#kali-live"
     },
     {
       "id": "shredos",
@@ -160,7 +174,9 @@
       "checksum_page": "https://www.kaspersky.com/downloads/free-rescue-disk",
       "checksum_url": null,
       "size_gb": 0.7,
-      "note": "Free offline AV scanner; updates signatures at boot if networked."
+      "note": "Free offline AV scanner; updates signatures at boot if networked.",
+      "manual": true,
+      "manual_page": "https://www.kaspersky.com/downloads/free-rescue-disk"
     },
     {
       "id": "eset-sysrescue",
@@ -172,7 +188,9 @@
       "checksum_page": "https://www.eset.com/int/support/sysrescue/",
       "checksum_url": null,
       "size_gb": 0.9,
-      "note": "Free offline AV rescue. Confirm current filename on ESET's page before bumping."
+      "note": "Free offline AV rescue. Confirm current filename on ESET's page before bumping.",
+      "manual": true,
+      "manual_page": "https://www.eset.com/int/support/sysrescue/"
     },
     {
       "id": "boot-repair-disk",
@@ -184,7 +202,9 @@
       "checksum_page": "https://sourceforge.net/projects/boot-repair-cd/files/",
       "checksum_url": null,
       "size_gb": 0.9,
-      "note": "Repairs GRUB / Windows bootloader / UEFI entries."
+      "note": "Repairs GRUB / Windows bootloader / UEFI entries.",
+      "manual": true,
+      "manual_page": "https://sourceforge.net/projects/boot-repair-cd/files/"
     },
     {
       "id": "super-grub2",
@@ -196,7 +216,9 @@
       "checksum_page": "https://www.supergrubdisk.org/",
       "checksum_url": null,
       "size_gb": 0.03,
-      "note": "Boots an OS whose bootloader is broken — triage before repair."
+      "note": "Boots an OS whose bootloader is broken — triage before repair.",
+      "manual": true,
+      "manual_page": "https://www.supergrubdisk.org/category/download/supergrub2diskdownload/"
     },
     {
       "id": "freedos",
@@ -208,7 +230,9 @@
       "checksum_page": "https://www.freedos.org/download/",
       "checksum_url": null,
       "size_gb": 0.5,
-      "note": "DOS environment for BIOS/firmware flashing from bootable media."
+      "note": "DOS environment for BIOS/firmware flashing from bootable media.",
+      "manual": true,
+      "manual_page": "https://www.freedos.org/download/"
     }
   ],
   "dropin_only": [

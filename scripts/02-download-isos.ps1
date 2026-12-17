@@ -145,6 +145,16 @@ function Get-ManifestItem {
 
     if ($Item.build_local) { Write-Info "skip (built locally): $($Item.name)"; return }
 
+    # Items that can't be fetched reliably by script (SourceForge interstitials,
+    # version-pinned filenames). Tell the user exactly where to grab them by hand.
+    if ($Item.manual) {
+        Write-Warn2 "MANUAL download: $($Item.name)"
+        Write-Info  "  Get it from:  $($Item.manual_page)"
+        Write-Info  "  Place the .iso in:  <USB>\ISO\$($Item.dest)\   (Ventoy lists it automatically)"
+        $script:manual += "$($Item.name)  ->  <USB>\ISO\$($Item.dest)\   ($($Item.manual_page))"
+        return
+    }
+
     Write-Step "$($Item.name)  ->  $($Item.dest)/"
     $url  = $Item.url
     $expectedSha = $null
@@ -221,6 +231,7 @@ function Get-ManifestItem {
 
 # --- run -------------------------------------------------------------------
 $script:failures = @()
+$script:manual   = @()
 
 if (-not $ToolsOnly) {
     $isos = (Get-Manifest 'isos.json').isos
@@ -242,6 +253,10 @@ Write-Step 'Download pass complete.'
 if ($script:failures.Count) {
     Write-Warn2 "Items needing attention:"
     $script:failures | ForEach-Object { Write-Info "  - $_" }
+}
+if ($script:manual.Count) {
+    Write-Warn2 "Grab these by hand (see docs/MANUAL-DOWNLOADS), then copy onto the USB:"
+    $script:manual | ForEach-Object { Write-Info "  - $_" }
 }
 Write-Info "Staged under: $StagingDir"
 Write-Info "Lock file:    $LockFile"

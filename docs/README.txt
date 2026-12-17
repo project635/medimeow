@@ -138,6 +138,10 @@ Maintenance
 -   Add a new ISO: drop it in the right ISO/ subfolder — Ventoy picks it
     up with no rebuild. Add a menu_alias/menu_tip entry in
     config/ventoy.json for a nice label.
+-   Manual-download ISOs: a few sources (SourceForge, version-pinned
+    distros) can’t be scripted reliably; the download script skips them
+    and prints where to get each one. See docs/MANUAL-DOWNLOADS for the
+    full list, pages, and target folders.
 
 ------------------------------------------------------------------------
 
