@@ -114,17 +114,14 @@ function Resolve-SourceForge {
     param([string]$Url)
     if ($Url -notmatch 'sourceforge\.net/projects/([^/]+)') { return $null }
     $project = $Matches[1]
+    # best_release.json is SourceForge's stable "recommended download" endpoint. Its
+    # release.filename is a project-relative path we can hang off the direct host.
     try {
-        [xml]$rss = (Invoke-WebRequest -UseBasicParsing -Uri "https://sourceforge.net/projects/$project/rss?limit=200" -Headers @{ 'User-Agent'='Panacea' }).Content
-    } catch { Write-Warn2 "SourceForge RSS failed for ${project}: $($_.Exception.Message)"; return $null }
-    $isoPaths = @()
-    foreach ($item in $rss.rss.channel.item) {
-        if ($item.link -match 'files(/.+?\.iso)/download') { $isoPaths += $Matches[1] }
-    }
-    if (-not $isoPaths) { return $null }
-    $pick = $isoPaths | Where-Object { $_ -match 'amd64|x86[-_]64|x64|64bit|64-bit' } | Select-Object -First 1
-    if (-not $pick) { $pick = $isoPaths[0] }
-    return "https://downloads.sourceforge.net/project/$project$pick"
+        $best = Invoke-RestMethod -UseBasicParsing -Uri "https://sourceforge.net/projects/$project/best_release.json" -Headers @{ 'User-Agent'='Mozilla/5.0' }
+        $fn = $best.release.filename
+        if ($fn -and $fn -match '\.iso$') { return "https://downloads.sourceforge.net/project/$project$fn" }
+    } catch { Write-Warn2 "SourceForge lookup failed for ${project}: $($_.Exception.Message)" }
+    return $null
 }
 
 # True if the file is actually an HTML page (a saved error/interstitial), not the real
