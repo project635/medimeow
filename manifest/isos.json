@@ -176,7 +176,7 @@
       "size_gb": 0.7,
       "note": "Free offline AV scanner; updates signatures at boot if networked.",
       "manual": true,
-      "manual_page": "https://www.kaspersky.com/downloads/free-rescue-disk"
+      "manual_page": "https://free.drweb.com/livedisk  (Dr.Web LiveDisk ISO; Kaspersky US-banned, ESET now exe-only)"
     },
     {
       "id": "eset-sysrescue",
@@ -190,7 +190,7 @@
       "size_gb": 0.9,
       "note": "Free offline AV rescue. Confirm current filename on ESET's page before bumping.",
       "manual": true,
-      "manual_page": "https://www.eset.com/int/support/sysrescue/"
+      "manual_page": "https://free.drweb.com/livedisk  (Dr.Web LiveDisk ISO; Kaspersky US-banned, ESET now exe-only)"
     },
     {
       "id": "boot-repair-disk",
