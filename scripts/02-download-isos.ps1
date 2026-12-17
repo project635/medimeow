@@ -106,6 +106,39 @@ function Get-ShaFromSumsUrl {
     return $null
 }
 
+# Resolve a SourceForge project URL to a DIRECT download link on downloads.sourceforge.net,
+# which serves the file with no "download will start shortly" interstitial (that HTML page
+# is a JS/meta-refresh redirect aria2 cannot follow, so it saves the page instead of the ISO).
+# Uses the project RSS feed to find the newest .iso, preferring a 64-bit build.
+function Resolve-SourceForge {
+    param([string]$Url)
+    if ($Url -notmatch 'sourceforge\.net/projects/([^/]+)') { return $null }
+    $project = $Matches[1]
+    try {
+        [xml]$rss = (Invoke-WebRequest -UseBasicParsing -Uri "https://sourceforge.net/projects/$project/rss?limit=200" -Headers @{ 'User-Agent'='Panacea' }).Content
+    } catch { Write-Warn2 "SourceForge RSS failed for ${project}: $($_.Exception.Message)"; return $null }
+    $isoPaths = @()
+    foreach ($item in $rss.rss.channel.item) {
+        if ($item.link -match 'files(/.+?\.iso)/download') { $isoPaths += $Matches[1] }
+    }
+    if (-not $isoPaths) { return $null }
+    $pick = $isoPaths | Where-Object { $_ -match 'amd64|x86[-_]64|x64|64bit|64-bit' } | Select-Object -First 1
+    if (-not $pick) { $pick = $isoPaths[0] }
+    return "https://downloads.sourceforge.net/project/$project$pick"
+}
+
+# True if the file is actually an HTML page (a saved error/interstitial), not the real
+# binary. Checks the first bytes for an HTML signature — reliable even for tiny ISOs.
+function Test-LooksLikeHtml {
+    param([string]$Path)
+    try {
+        $bytes = [System.IO.File]::ReadAllBytes($Path)
+        $n = [Math]::Min(1024, $bytes.Length)
+        $head = [System.Text.Encoding]::ASCII.GetString($bytes, 0, $n).ToLower()
+        return ($head -match '<!doctype html|<html|<head|<body')
+    } catch { return $false }
+}
+
 # Core fetch+verify+extract for one manifest entry.
 # (Named Get-ManifestItem, not Get-Item, to avoid shadowing the built-in cmdlet.)
 function Get-ManifestItem {
@@ -130,12 +163,26 @@ function Get-ManifestItem {
         $expectedSha = Get-ShaFromSumsUrl -SumsUrl $Item.checksum_url -FileName $name
     }
 
+    # SourceForge: swap the interstitial URL for a direct-download URL aria2 can fetch.
+    if ($url -match 'sourceforge\.net/projects/') {
+        $sf = Resolve-SourceForge -Url $url
+        if ($sf) { $url = $sf; Write-Info "SourceForge direct: $url" }
+        else { Write-Warn2 'Could not resolve a direct SourceForge URL; trying the original.' }
+    }
+
     # Download
     if (-not (Invoke-Aria -Url $url -OutDir $dest -OutName $name)) {
         Write-Err "Download failed: $($Item.name)  ($url)"
         $script:failures += $Item.name; return
     }
     $file = Join-Path $dest $name
+
+    # Reject a saved HTML page (interstitial/error) masquerading as the real file.
+    if ($Kind -eq 'iso' -and (Test-LooksLikeHtml -Path $file)) {
+        Write-Err "Got an HTML page, not an ISO, for $($Item.name). The URL needs updating; download manually from $($Item.checksum_page)"
+        Remove-Item $file -Force -ErrorAction SilentlyContinue
+        $script:failures += "$($Item.name) (HTML, not ISO)"; return
+    }
 
     # Verify
     $match = Test-Sha256 -Path $file -Expected $expectedSha
