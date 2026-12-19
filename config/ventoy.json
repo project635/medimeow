@@ -24,7 +24,11 @@
     { "_c": "Skip the secondary normal/grub2/wimboot menu for ISOs that boot cleanly in one mode." },
 
     { "VTOY_HELP_TXT_LANGUAGE": "en_US" },
-    { "VTOY_MENU_LANGUAGE": "en_US" }
+    { "VTOY_MENU_LANGUAGE": "en_US" },
+
+    { "_c": "Install Win11 on unsupported hardware: skip TPM/Secure Boot/RAM/CPU checks, and allow a local (offline) account during OOBE. Defaults on since Ventoy 1.0.86; set explicitly here." },
+    { "VTOY_WIN11_BYPASS_CHECK": "1" },
+    { "VTOY_WIN11_BYPASS_NRO": "1" }
   ],
 
   "theme": {
@@ -77,13 +81,5 @@
       { "image": "/ISO/10-Rescue/systemrescue.iso", "tip": "Boot here for the fast offline chntpw password reset. See /docs/RESET-GUIDE on the USB." },
       { "image": "/ISO/50-Wipe/shredos.iso",        "tip": "DESTRUCTIVE: permanently erases disks. Use only on drives you intend to wipe." }
     ]
-  },
-
-  "conf_replace": [
-    {
-      "_c": "Inject our extra GRUB menu (password-reset submenu, memtest, UEFI shell) via a hook.",
-      "iso": "/ISO/00-WinPE/PanaceaPE.iso",
-      "org": "/ventoy/ventoy.json"
-    }
-  ]
+  }
 }

@@ -35,7 +35,7 @@ entirely from official sources with a one-command build.
 - **Boot-Repair-Disk / Super Grub2 Disk** — bootloader and UEFI repair.
 - **FreeDOS** — BIOS/firmware flashing.
 - **ShredOS** — secure disk wiping (clearly labeled; destructive).
-- **Drop-in slot** for your own Windows 10/11 install ISO.
+- **Drop-in slot** for your own Windows 10/11 install ISO — `scripts/06-fetch-windows.ps1` pulls an official copy from Microsoft (via Fido), and Panacea's `ventoy.json` turns on Ventoy's Windows 11 bypass (TPM/Secure Boot/RAM/CPU checks + offline local account), so it installs on unsupported hardware too.
 - `tools/` — a payload of portable Windows utilities reachable from any booted environment.
 
 Full list and sources: `manifest/isos.json`, `manifest/tools.json`.

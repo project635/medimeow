@@ -155,6 +155,43 @@ missing/changed files. Then **safely eject**.
 
 ---
 
+## Optional — add a Windows install ISO
+
+Panacea ships no Windows media, but it boots a Windows setup ISO natively, so the
+stick can install or repair Windows too.
+
+**Fetch an official ISO (recommended):**
+
+```powershell
+.\06-fetch-windows.ps1                      # Windows 11, latest, English x64
+.\06-fetch-windows.ps1 -Win 10 -Language "English International"
+.\06-fetch-windows.ps1 -Interactive         # pick version/edition/language in a GUI
+```
+
+This uses Fido (the same official-ISO resolver Rufus uses) to download **your own**
+copy straight from Microsoft's servers into the staging `90-Windows` slot. Microsoft's
+links are time-limited (~24 h), so let it finish in one go. Then run
+`.\04-deploy-payload.ps1`, which copies it to `<USB>\ISO\90-Windows\`.
+
+Prefer to do it by hand? Just drop any Windows 10/11 `.iso` into
+`<USB>\ISO\90-Windows\` — Ventoy lists it automatically, no rebuild.
+
+**Unsupported hardware (no TPM 2.0 / Secure Boot):** Panacea's `config/ventoy.json`
+turns on Ventoy's Windows 11 bypass, so these are enabled by default:
+
+- `VTOY_WIN11_BYPASS_CHECK` — skips the TPM, Secure Boot, RAM, and CPU checks during
+  setup (it writes the `LabConfig` registry keys for you; works with a standard Win11 ISO).
+- `VTOY_WIN11_BYPASS_NRO` — lets you finish setup offline and create a **local** account
+  instead of being forced into a Microsoft account.
+
+To *require* the hardware checks instead, set both to `"0"` in `config/ventoy.json`.
+
+> **BitLocker note:** a clean install is unaffected, but repairing or accessing an
+> existing *encrypted* install still needs its recovery key — the bypass only skips
+> setup's hardware checks, not disk encryption.
+
+---
+
 ## One-shot build
 
 All of the above, step-gated with confirmations:
