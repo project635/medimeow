@@ -76,6 +76,23 @@ and no need to boot Windows first.
 > After you're done, disable the built-in Administrator again for security:
 > `net user Administrator /active:no` (run it from an elevated prompt in Windows).
 
+### A3 — PWRico  (menu-driven, from Linux)
+
+Panacea's own tool does the enable-and-blank in one step, with a confirmation and a
+report. From any Linux rescue environment on the stick:
+
+1. Boot **SystemRescue** (or Ubuntu) and mount the Ventoy data partition.
+2. exFAT drops the exec bit, so copy PWRico off and run it:
+   ```
+   sudo install -m 755 /path/to/usb/tools/passwordreset/pwrico /tmp/pwrico
+   sudo /tmp/pwrico
+   ```
+3. Pick the Windows target → **Restore built-in Administrator (enable + blank)**.
+4. Reboot, sign in as **Administrator** (blank password), set a new one immediately.
+
+Same stops as the others: unlock BitLocker first; Microsoft-account passwords can't be
+edited offline (this local-admin route is the workaround).
+
 ---
 
 ## Method B — Create a NEW named local administrator

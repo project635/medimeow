@@ -6,7 +6,8 @@
     "Most portable tools publish no machine-readable checksum; 'source_page' is given for manual verification.",
     "Several diagnostic/password tools trip antivirus heuristics (NirSoft especially). This is expected for a",
     "technician toolkit — document it, and whitelist the USB tools folder in your own AV when building.",
-    "Where a vendor only offers an installer, 'extract' tells the deploy script to unpack rather than run it."
+    "Where a vendor only offers an installer, 'extract' tells the deploy script to unpack rather than run it.",
+    "Entries with platform='linux' are Panacea's own-built Linux binaries, run from the Linux rescue ISOs (SystemRescue/Ubuntu), NOT WinPE (in_winpe=false). exFAT does not store the Unix exec bit, so copy to /tmp and chmod +x before running — the RESET-GUIDE / DATA-RECOVERY guides show this. Their url points at a GitHub release asset: publish a release for the repo first, or drop the binary into staging/<category>/ manually before deploy."
   ],
 
   "categories": {
@@ -230,6 +231,28 @@
       "extract": false,
       "checksum_url": "github-release-assets",
       "note": "Make other bootable media from within Windows."
+    },
+    {
+      "id": "pwrico",
+      "name": "PWRico (cross-platform password recovery)",
+      "category": "passwordreset",
+      "platform": "linux",
+      "in_winpe": false,
+      "url": "https://github.com/project635/PWRico/releases/latest/download/pwrico",
+      "source_page": "https://github.com/project635/PWRico",
+      "extract": false,
+      "note": "Panacea's own portable account-recovery tool (Linux ELF). Menu-driven front-end over offline SAM/shadow editing: clear/unlock/promote, restore built-in Administrator. Run from SystemRescue/Ubuntu, not WinPE. See RESET-GUIDE Method D and ADD-ADMIN-GUIDE A3. Needs a published release asset named 'pwrico'."
+    },
+    {
+      "id": "dredge",
+      "name": "Dredge (data recovery / file undelete)",
+      "category": "recovery",
+      "platform": "linux",
+      "in_winpe": false,
+      "url": "https://github.com/project635/Dredge/releases/latest/download/dredge",
+      "source_page": "https://github.com/project635/Dredge",
+      "extract": false,
+      "note": "Panacea's own portable data-recovery tool (Linux ELF). Undelete (NTFS named), carving (PhotoRec), lost-partition rebuild, image-first for failing drives. Never writes to the source disk. Run from SystemRescue/Ubuntu. See docs/DATA-RECOVERY. Needs a published release asset named 'dredge'."
     }
   ]
 }

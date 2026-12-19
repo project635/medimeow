@@ -1,7 +1,11 @@
 # Panacea — Windows Password Reset Guide
 
 Reset or recover access to a **local** Windows account on a machine you own or are
-authorized to service. Three methods, easiest first. Read the two caveats before you start.
+authorized to service. Four methods, easiest first. Read the two caveats before you start.
+
+> **Prefer a guided menu?** **Method D — PWRico** is Panacea's own tool: it does the
+> same offline edit as Method A but with a scan-and-pick list and one-key actions. If
+> you like point-and-click, jump to it.
 
 > **Need to add or enable an administrator instead of resetting a password?**
 > See **ADD-ADMIN-GUIDE** — it covers enabling the built-in Administrator offline
@@ -122,6 +126,36 @@ you need to **create a new local admin** (e.g. Microsoft-account PCs).
 6. **IMPORTANT — restore the helper.** Boot back into Panacea WinPE →
    **Enable SYSTEM cmd at login** → option **3 (Restore)**. Leaving the swap in place is a
    permanent security hole.
+
+---
+
+## Method D — PWRico  *(portable, menu-driven; Windows / Linux / macOS)*
+
+PWRico is Panacea's own cross-platform recovery tool — a guided front-end over the same
+offline account-database editing as Method A (chntpw for Windows, `/etc/shadow` for
+Linux), with a scan-and-pick list, one-key actions, built-in-Administrator restore, and
+the same safety model. It runs from any Linux rescue environment on the stick.
+
+1. Boot the stick → **SystemRescue** (or **Ubuntu**).
+2. Mount the Ventoy data partition if it isn't already — SystemRescue usually auto-mounts
+   removable media under `/run/media/...`; otherwise `mkdir -p /mnt/usb && mount /dev/sdX1 /mnt/usb`.
+3. exFAT doesn't keep the Linux executable bit, so copy PWRico off the stick and make it
+   runnable:
+   ```
+   sudo install -m 755 /path/to/usb/tools/passwordreset/pwrico /tmp/pwrico
+   sudo /tmp/pwrico --check     # confirm the engines it needs (ntfs-3g, etc.) are present
+   sudo /tmp/pwrico             # run
+   ```
+4. Pick the detected Windows install, then the action:
+   - **Clear (blank) a password** — recommended; user sets a new one at next login
+   - **Unlock + enable** a disabled/locked account
+   - **Promote** a user to administrator
+   - **Restore the built-in Administrator** (enable + blank) — the way back in on
+     Microsoft-account PCs
+   PWRico confirms before writing and reports exactly what changed.
+
+Same caveats as Method A apply: **BitLocker** must be unlocked first, and **Microsoft
+accounts** can't be reset offline — restore the built-in Administrator instead.
 
 ---
 

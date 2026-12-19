@@ -39,7 +39,7 @@ What’s on the stick
 -   FreeDOS — BIOS/firmware flashing.
 -   ShredOS — secure disk wiping (clearly labeled; destructive).
 -   Drop-in slot for your own Windows 10/11 install ISO — scripts/06-fetch-windows.ps1 pulls an official copy from Microsoft (via Fido), and Panacea’s ventoy.json turns on Ventoy’s Windows 11 bypass (TPM/Secure Boot/RAM/CPU checks + offline local account), so it installs on unsupported hardware too.
--   tools/ — a payload of portable Windows utilities reachable from any booted environment.
+-   tools/ — portable Windows utilities reachable from any booted environment, plus Panacea’s own cross-platform Linux tools: PWRico (password recovery) and Dredge (data recovery / file undelete), run from the Linux rescue ISOs.
 
 Full list and sources: manifest/isos.json, manifest/tools.json.
 
@@ -60,14 +60,21 @@ Prefer one file to write with Rufus instead of an assembled stick? See single-im
 
 Password reset
 
-Two paths, both documented step-by-step in RESET-GUIDE:
+Three paths, all documented step-by-step in RESET-GUIDE:
 
 1.  SystemRescue + chntpw — boot Linux, clear/unlock a local account from the command line. Fastest.
 2.  Panacea WinPE — GUI tools (NTPWEdit, Lazesoft) or the tool-free “SYSTEM prompt at the login screen” method (Create-LocalAdmin.ps1), which also creates a fresh local administrator.
+3.  PWRico — Panacea’s own menu-driven, cross-platform tool: scan-and-pick reset, unlock/promote, and built-in-Administrator restore, run from the Linux rescue env.
 
 Two real-world caveats, covered in the guide: - BitLocker: an encrypted drive must be unlocked with its recovery key before any offline edit. No tool gets around this by design. - Microsoft accounts: can’t be reset offline (they live online). The workaround is creating/enabling a local admin and signing in with that.
 
   Authorized use only. These are standard recovery functions for machines you own or are authorized to service. Physical access already implies local-account reset under the Windows security model — that’s why full-disk encryption (BitLocker) exists and why the guide treats it as the real boundary.
+
+------------------------------------------------------------------------
+
+Data recovery
+
+Dredge — Panacea’s own portable recovery tool: undelete, signature carving, lost-partition rebuild, and image-first for failing drives. It never writes to the source disk. Run it from the Linux rescue environment; see docs/DATA-RECOVERY.
 
 ------------------------------------------------------------------------
 
