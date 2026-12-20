@@ -84,7 +84,7 @@ report. From any Linux rescue environment on the stick:
 1. Boot **SystemRescue** (or Ubuntu) and mount the Ventoy data partition.
 2. exFAT drops the exec bit, so copy PWRico off and run it:
    ```
-   sudo install -m 755 /path/to/usb/tools/passwordreset/pwrico /tmp/pwrico
+   sudo install -m 755 /path/to/usb/tools/Password/pwrico /tmp/pwrico
    sudo /tmp/pwrico
    ```
 3. Pick the Windows target → **Restore built-in Administrator (enable + blank)**.

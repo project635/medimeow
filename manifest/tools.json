@@ -5,26 +5,24 @@
     "Items with in_winpe=true are also copied into the custom WinPE image by 03-build-winpe.ps1.",
     "Most portable tools publish no machine-readable checksum; 'source_page' is given for manual verification.",
     "Several diagnostic/password tools trip antivirus heuristics (NirSoft especially). This is expected for a",
-    "technician toolkit — document it, and whitelist the USB tools folder in your own AV when building.",
+    "technician toolkit \u2014 document it, and whitelist the USB tools folder in your own AV when building.",
     "Where a vendor only offers an installer, 'extract' tells the deploy script to unpack rather than run it.",
-    "Entries with platform='linux' are Panacea's own-built Linux binaries, run from the Linux rescue ISOs (SystemRescue/Ubuntu), NOT WinPE (in_winpe=false). exFAT does not store the Unix exec bit, so copy to /tmp and chmod +x before running — the RESET-GUIDE / DATA-RECOVERY guides show this. Their url points at a GitHub release asset: publish a release for the repo first, or drop the binary into staging/<category>/ manually before deploy."
+    "Entries with platform='linux' are Panacea's own-built Linux binaries, run from the Linux rescue ISOs (SystemRescue/Ubuntu), NOT WinPE (in_winpe=false). exFAT does not store the Unix exec bit, so copy to /tmp and chmod +x before running \u2014 the RESET-GUIDE / DATA-RECOVERY guides show this. Their url points at a GitHub release asset: publish a release for the repo first, or drop the binary into staging/<category>/ manually before deploy."
   ],
-
   "categories": {
-    "passwordreset": "Offline Windows account password tools (GUI)",
-    "disk":          "Partitioning, imaging, SMART, recovery",
-    "diagnostics":   "Hardware info + readouts",
-    "stress":        "Burn-in / stability testing",
-    "recovery":      "File + data recovery",
-    "system":        "Sysinternals, autoruns, registry, process tools",
-    "utilities":     "General portable utilities"
+    "Password": "Offline Windows account password tools (GUI)",
+    "Disk": "Partitioning, imaging, SMART, recovery",
+    "Diagnostics": "Hardware info + readouts",
+    "Stress": "Burn-in / stability testing",
+    "Recovery": "File + data recovery",
+    "System": "Sysinternals, autoruns, registry, process tools",
+    "Utilities": "General portable utilities"
   },
-
   "tools": [
     {
       "id": "ntpwedit",
       "name": "NTPWEdit",
-      "category": "passwordreset",
+      "category": "Password",
       "in_winpe": true,
       "url": "https://cdslow.org.ua/files/ntpwedit/ntpwed07.zip",
       "source_page": "https://cdslow.org.ua/en/ntpwedit/",
@@ -34,7 +32,7 @@
     {
       "id": "lazesoft",
       "name": "Lazesoft Recovery Suite Home",
-      "category": "passwordreset",
+      "category": "Password",
       "in_winpe": true,
       "url": "https://www.lazesoft.com/downloads/lazesoft-recovery-suite.exe",
       "source_page": "https://www.lazesoft.com/download.html",
@@ -44,7 +42,7 @@
     {
       "id": "aomei-partassist",
       "name": "AOMEI Partition Assistant Standard",
-      "category": "disk",
+      "category": "Disk",
       "in_winpe": true,
       "url": "https://www.diskpart.com/download-app.html",
       "source_page": "https://www.diskpart.com/free-partition-manager.html",
@@ -54,7 +52,7 @@
     {
       "id": "crystaldiskinfo",
       "name": "CrystalDiskInfo (portable)",
-      "category": "disk",
+      "category": "Disk",
       "in_winpe": true,
       "url": "https://crystalmark.info/redirect.php?product=CrystalDiskInfoFull",
       "source_page": "https://crystalmark.info/en/download/",
@@ -64,7 +62,7 @@
     {
       "id": "gsmartcontrol",
       "name": "GSmartControl (portable)",
-      "category": "disk",
+      "category": "Disk",
       "in_winpe": true,
       "url": "https://github.com/ashaduri/gsmartcontrol/releases/latest",
       "source_page": "https://gsmartcontrol.sourceforge.io/",
@@ -74,7 +72,7 @@
     {
       "id": "testdisk",
       "name": "TestDisk + PhotoRec",
-      "category": "recovery",
+      "category": "Recovery",
       "in_winpe": true,
       "url": "https://www.cgsecurity.org/testdisk-7.2.win64.zip",
       "source_page": "https://www.cgsecurity.org/wiki/TestDisk_Download",
@@ -84,7 +82,7 @@
     {
       "id": "aomei-backupper",
       "name": "AOMEI Backupper Standard",
-      "category": "disk",
+      "category": "Disk",
       "in_winpe": false,
       "url": "https://www.ubackup.com/download.html",
       "source_page": "https://www.ubackup.com/free-backup-software.html",
@@ -94,7 +92,7 @@
     {
       "id": "hwinfo",
       "name": "HWiNFO (portable)",
-      "category": "diagnostics",
+      "category": "Diagnostics",
       "in_winpe": true,
       "url": "https://www.hwinfo.com/files/hwi_portable.zip",
       "source_page": "https://www.hwinfo.com/download/",
@@ -104,7 +102,7 @@
     {
       "id": "cpuz",
       "name": "CPU-Z (portable)",
-      "category": "diagnostics",
+      "category": "Diagnostics",
       "in_winpe": true,
       "url": "https://download.cpuid.com/cpu-z/cpu-z_zip-en.zip",
       "source_page": "https://www.cpuid.com/softwares/cpu-z.html",
@@ -113,7 +111,7 @@
     {
       "id": "gpuz",
       "name": "GPU-Z",
-      "category": "diagnostics",
+      "category": "Diagnostics",
       "in_winpe": true,
       "url": "https://www.techpowerup.com/download/techpowerup-gpu-z/",
       "source_page": "https://www.techpowerup.com/gpuz/",
@@ -123,7 +121,7 @@
     {
       "id": "occt",
       "name": "OCCT (portable)",
-      "category": "stress",
+      "category": "Stress",
       "in_winpe": false,
       "url": "https://www.ocbase.com/download/edition:Personal",
       "source_page": "https://www.ocbase.com/",
@@ -133,7 +131,7 @@
     {
       "id": "prime95",
       "name": "Prime95",
-      "category": "stress",
+      "category": "Stress",
       "in_winpe": false,
       "url": "https://www.mersenne.org/download/",
       "source_page": "https://www.mersenne.org/download/",
@@ -143,7 +141,7 @@
     {
       "id": "furmark",
       "name": "FurMark",
-      "category": "stress",
+      "category": "Stress",
       "in_winpe": false,
       "url": "https://geeks3d.com/furmark/downloads/",
       "source_page": "https://geeks3d.com/furmark/",
@@ -153,7 +151,7 @@
     {
       "id": "sysinternals",
       "name": "Sysinternals Suite",
-      "category": "system",
+      "category": "System",
       "in_winpe": true,
       "url": "https://download.sysinternals.com/files/SysinternalsSuite.zip",
       "source_page": "https://learn.microsoft.com/sysinternals/",
@@ -163,17 +161,17 @@
     {
       "id": "nirlauncher",
       "name": "NirLauncher (NirSoft suite)",
-      "category": "system",
+      "category": "System",
       "in_winpe": true,
       "url": "https://launcher.nirsoft.net/download.html",
       "source_page": "https://www.nirsoft.net/",
       "extract": true,
-      "note": "100+ utilities incl. BlueScreenView, ProduKey, password viewers. KNOWN to trigger AV heuristics — expected; whitelist when building."
+      "note": "100+ utilities incl. BlueScreenView, ProduKey, password viewers. KNOWN to trigger AV heuristics \u2014 expected; whitelist when building."
     },
     {
       "id": "7zip",
       "name": "7-Zip",
-      "category": "utilities",
+      "category": "Utilities",
       "in_winpe": true,
       "url": "https://www.7-zip.org/a/7z-x64.exe",
       "source_page": "https://www.7-zip.org/download.html",
@@ -183,7 +181,7 @@
     {
       "id": "notepadpp",
       "name": "Notepad++ (portable)",
-      "category": "utilities",
+      "category": "Utilities",
       "in_winpe": true,
       "url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/latest",
       "source_page": "https://notepad-plus-plus.org/downloads/",
@@ -193,18 +191,18 @@
     {
       "id": "explorerpp",
       "name": "Explorer++",
-      "category": "utilities",
+      "category": "Utilities",
       "in_winpe": true,
       "url": "https://github.com/derceg/explorerplusplus/releases/latest",
       "source_page": "https://explorerplusplus.com/",
       "extract": true,
       "checksum_url": "github-release-assets",
-      "note": "Lightweight file manager — essential inside WinPE (no Explorer shell)."
+      "note": "Lightweight file manager \u2014 essential inside WinPE (no Explorer shell)."
     },
     {
       "id": "everything",
       "name": "Everything (voidtools)",
-      "category": "utilities",
+      "category": "Utilities",
       "in_winpe": true,
       "url": "https://www.voidtools.com/Everything.zip",
       "source_page": "https://www.voidtools.com/downloads/",
@@ -214,7 +212,7 @@
     {
       "id": "wiztree",
       "name": "WizTree (portable)",
-      "category": "utilities",
+      "category": "Utilities",
       "in_winpe": false,
       "url": "https://diskanalyzer.com/files/wiztree_portable.zip",
       "source_page": "https://diskanalyzer.com/download",
@@ -224,7 +222,7 @@
     {
       "id": "rufus",
       "name": "Rufus (portable)",
-      "category": "utilities",
+      "category": "Utilities",
       "in_winpe": false,
       "url": "https://github.com/pbatard/rufus/releases/latest",
       "source_page": "https://rufus.ie/",
@@ -235,7 +233,7 @@
     {
       "id": "pwrico",
       "name": "PWRico (cross-platform password recovery)",
-      "category": "passwordreset",
+      "category": "Password",
       "platform": "linux",
       "in_winpe": false,
       "url": "https://github.com/project635/PWRico/releases/latest/download/pwrico",
@@ -246,7 +244,7 @@
     {
       "id": "dredge",
       "name": "Dredge (data recovery / file undelete)",
-      "category": "recovery",
+      "category": "Recovery",
       "platform": "linux",
       "in_winpe": false,
       "url": "https://github.com/project635/Dredge/releases/latest/download/dredge",

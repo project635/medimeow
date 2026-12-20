@@ -27,7 +27,7 @@ recovery tool, run from a Linux rescue environment on the stick.
 2. Mount the Ventoy data partition, and attach your **destination** drive.
 3. exFAT doesn't keep the Linux executable bit, so copy Dredge off and make it runnable:
    ```
-   sudo install -m 755 /path/to/usb/tools/recovery/dredge /tmp/dredge
+   sudo install -m 755 /path/to/usb/tools/Recovery/dredge /tmp/dredge
    sudo /tmp/dredge --check     # confirm engines (ntfs-3g, cryptsetup, etc.) are present
    sudo /tmp/dredge             # run
    ```

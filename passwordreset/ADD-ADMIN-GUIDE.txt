@@ -84,7 +84,7 @@ Panacea’s own tool does the enable-and-blank in one step, with a confirmation 
 
 2.  exFAT drops the exec bit, so copy PWRico off and run it:
 
-        sudo install -m 755 /path/to/usb/tools/passwordreset/pwrico /tmp/pwrico
+        sudo install -m 755 /path/to/usb/tools/Password/pwrico /tmp/pwrico
         sudo /tmp/pwrico
 
 3.  Pick the Windows target → Restore built-in Administrator (enable + blank).

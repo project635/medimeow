@@ -142,7 +142,7 @@ the same safety model. It runs from any Linux rescue environment on the stick.
 3. exFAT doesn't keep the Linux executable bit, so copy PWRico off the stick and make it
    runnable:
    ```
-   sudo install -m 755 /path/to/usb/tools/passwordreset/pwrico /tmp/pwrico
+   sudo install -m 755 /path/to/usb/tools/Password/pwrico /tmp/pwrico
    sudo /tmp/pwrico --check     # confirm the engines it needs (ntfs-3g, etc.) are present
    sudo /tmp/pwrico             # run
    ```
