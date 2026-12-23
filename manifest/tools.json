@@ -3,6 +3,7 @@
   "_notes": [
     "Portable Windows utilities. Deployed to <USB>/tools/<category>/ and reachable from any booted PE/Windows.",
     "Items with in_winpe=true are also copied into the custom WinPE image by 03-build-winpe.ps1.",
+    "Items with manual=true cannot be fetched by script (vendor download-gate/interstitial HTML pages). 02-download-isos.ps1 skips them and prints manual_page; see docs/MANUAL-DOWNLOADS for the full list and last-known URLs.",
     "Most portable tools publish no machine-readable checksum; 'source_page' is given for manual verification.",
     "Several diagnostic/password tools trip antivirus heuristics (NirSoft especially). This is expected for a",
     "technician toolkit \u2014 document it, and whitelist the USB tools folder in your own AV when building.",
@@ -37,7 +38,7 @@
       "url": "https://www.lazesoft.com/downloads/lazesoft-recovery-suite.exe",
       "source_page": "https://www.lazesoft.com/download.html",
       "extract": false,
-      "note": "Free for home use. Its Password Recovery module creates/enables a local admin and blanks passwords. Build its WinPE plugin per vendor docs, or run the portable module from /tools."
+      "note": "Free for home use. Downloads as an INSTALLER .exe (not portable): run it once on a booted Windows to extract the portable module, or build its WinPE plugin per vendor docs. Its Password Recovery module creates/enables a local admin and blanks passwords."
     },
     {
       "id": "aomei-partassist",
@@ -46,8 +47,10 @@
       "in_winpe": true,
       "url": "https://www.diskpart.com/download-app.html",
       "source_page": "https://www.diskpart.com/free-partition-manager.html",
+      "manual": true,
+      "manual_page": "https://www.diskpart.com/free-partition-manager.html",
       "extract": false,
-      "note": "Free partition manager with a WinPE-capable build."
+      "note": "Free partition manager with a WinPE-capable build. Download page is a gate (no direct link) \u2014 grab the installer by hand."
     },
     {
       "id": "crystaldiskinfo",
@@ -57,7 +60,7 @@
       "url": "https://crystalmark.info/redirect.php?product=CrystalDiskInfoFull",
       "source_page": "https://crystalmark.info/en/download/",
       "extract": true,
-      "note": "SMART health readout for HDD/SSD/NVMe."
+      "note": "SMART health readout for HDD/SSD/NVMe. URL is a redirect to the current zip (aria2 follows it)."
     },
     {
       "id": "gsmartcontrol",
@@ -77,7 +80,7 @@
       "url": "https://www.cgsecurity.org/testdisk-7.2.win64.zip",
       "source_page": "https://www.cgsecurity.org/wiki/TestDisk_Download",
       "extract": true,
-      "note": "Partition repair + file carving. Bump version in URL when a newer build ships."
+      "note": "Partition repair + file carving. VERSION-PINNED URL \u2014 bump 7.2 in the URL when a newer build ships, or it will 404. Last known good: 7.2 (win64)."
     },
     {
       "id": "aomei-backupper",
@@ -86,8 +89,10 @@
       "in_winpe": false,
       "url": "https://www.ubackup.com/download.html",
       "source_page": "https://www.ubackup.com/free-backup-software.html",
+      "manual": true,
+      "manual_page": "https://www.ubackup.com/free-backup-software.html",
       "extract": false,
-      "note": "Free imaging/backup. Rescuezilla (ISO) covers imaging from Linux; this covers the Windows side."
+      "note": "Free imaging/backup. Download page is a gate \u2014 grab by hand. Rescuezilla (ISO) covers imaging from Linux; this covers the Windows side."
     },
     {
       "id": "hwinfo",
@@ -115,8 +120,10 @@
       "in_winpe": true,
       "url": "https://www.techpowerup.com/download/techpowerup-gpu-z/",
       "source_page": "https://www.techpowerup.com/gpuz/",
+      "manual": true,
+      "manual_page": "https://www.techpowerup.com/download/techpowerup-gpu-z/",
       "extract": false,
-      "note": "Single portable exe behind a download gate; deploy script resolves the direct asset."
+      "note": "Single portable exe behind a download gate (pick a mirror on the page, 'No, thanks' to skip the newsletter). Copy the .exe straight into tools\\Diagnostics\\."
     },
     {
       "id": "occt",
@@ -125,8 +132,10 @@
       "in_winpe": false,
       "url": "https://www.ocbase.com/download/edition:Personal",
       "source_page": "https://www.ocbase.com/",
+      "manual": true,
+      "manual_page": "https://www.ocbase.com/download/edition:Personal",
       "extract": false,
-      "note": "CPU/GPU/PSU/RAM stress + error detection."
+      "note": "CPU/GPU/PSU/RAM stress + error detection. Personal edition behind a download gate \u2014 grab the portable .exe by hand."
     },
     {
       "id": "prime95",
@@ -135,8 +144,10 @@
       "in_winpe": false,
       "url": "https://www.mersenne.org/download/",
       "source_page": "https://www.mersenne.org/download/",
+      "manual": true,
+      "manual_page": "https://www.mersenne.org/download/",
       "extract": true,
-      "note": "CPU torture test."
+      "note": "CPU torture test. Page lists versioned win64 zips \u2014 pick the newest 64-bit build by hand."
     },
     {
       "id": "furmark",
@@ -145,8 +156,10 @@
       "in_winpe": false,
       "url": "https://geeks3d.com/furmark/downloads/",
       "source_page": "https://geeks3d.com/furmark/",
+      "manual": true,
+      "manual_page": "https://geeks3d.com/furmark/downloads/",
       "extract": true,
-      "note": "GPU burn-in."
+      "note": "GPU burn-in. Downloads behind a gate/mirror list \u2014 grab the portable zip by hand."
     },
     {
       "id": "sysinternals",
@@ -165,8 +178,10 @@
       "in_winpe": true,
       "url": "https://launcher.nirsoft.net/download.html",
       "source_page": "https://www.nirsoft.net/",
+      "manual": true,
+      "manual_page": "https://launcher.nirsoft.net/",
       "extract": true,
-      "note": "100+ utilities incl. BlueScreenView, ProduKey, password viewers. KNOWN to trigger AV heuristics \u2014 expected; whitelist when building."
+      "note": "100+ utilities incl. BlueScreenView, ProduKey, password viewers. Download page is a gate \u2014 grab the zip by hand. KNOWN to trigger AV heuristics \u2014 expected; whitelist when building."
     },
     {
       "id": "7zip",
@@ -176,7 +191,7 @@
       "url": "https://www.7-zip.org/a/7z-x64.exe",
       "source_page": "https://www.7-zip.org/download.html",
       "extract": false,
-      "note": "Archiver. Deploy script can extract the portable payload from the installer."
+      "note": "Archiver. Downloads as an installer .exe; run once on booted Windows to get the portable payload, or use the portableapps.com build."
     },
     {
       "id": "notepadpp",

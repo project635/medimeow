@@ -18,6 +18,17 @@ $root     = $PSScriptRoot                       # X:\Panacea
 $toolsDir = Join-Path $root 'tools'
 $cfgPath  = Join-Path $root 'pe-tools.json'
 
+# --- Navy console theme -----------------------------------------------------
+# WinPE's console only supports the 16 named ConsoleColors, so DarkBlue is the
+# true-navy stand-in; it matches the navy GRUB/WinPE splash. Setting the buffer
+# + window background and clearing repaints the whole console navy.
+try {
+    $ui = $host.UI.RawUI
+    $ui.BackgroundColor = 'DarkBlue'
+    $ui.ForegroundColor = 'Gray'
+    Clear-Host
+} catch { }   # never let theming stop the menu
+
 function Show-Header {
     Clear-Host
     Write-Host ''
@@ -26,9 +37,9 @@ function Show-Header {
     Write-Host '  | |_) | |__|  \| / _ \| (__ | _|   / _ \  ' -ForegroundColor Cyan
     Write-Host '  |  __/|____|_|\__/_/ \_\\___||____/_/ \_\ ' -ForegroundColor Cyan
     Write-Host "   Panacea WinPE  —  technician toolkit" -ForegroundColor DarkCyan
-    Write-Host "   $(Get-Date -Format 'yyyy-MM-dd HH:mm')  |  type a number + Enter" -ForegroundColor DarkGray
+    Write-Host "   $(Get-Date -Format 'yyyy-MM-dd HH:mm')  |  type a number + Enter" -ForegroundColor Gray
     if ($script:toolRoots -and $script:toolRoots.Count) {
-        Write-Host ("   tools: " + ($script:toolRoots -join '  ')) -ForegroundColor DarkGray
+        Write-Host ("   tools: " + ($script:toolRoots -join '  ')) -ForegroundColor Gray
     } else {
         Write-Host "   tools: none found (check the USB \tools folder)" -ForegroundColor Yellow
     }

@@ -1,41 +1,41 @@
 {
   "_schema": "Tools exposed by the Panacea WinPE launcher menu. Read by Start-PanaceaMenu.ps1.",
-  "_note": "exe is a best-guess relative path under \\Panacea\\tools\\<category>\\<id>\\. If it is not found, the menu searches that folder for the first matching .exe.",
+  "_note": "category/id match manifest/tools.json exactly (capitalized categories: Password, Disk, Diagnostics, Recovery, System, Utilities). The menu searches X:\\Panacea\\tools first, then the USB's \\tools; 'exe' is the preferred relative path and 'match' is the fallback glob if the folder name drifted.",
 
   "sections": [
     {
       "title": "Password & Administrator Tools",
       "items": [
-        { "name": "NTPWEdit — reset password / enable built-in Administrator", "category": "passwordreset", "id": "ntpwedit", "exe": "NTPWEdit.exe", "match": "ntpwed*.exe" },
-        { "name": "Lazesoft — reset password / add administrator account", "category": "passwordreset", "id": "lazesoft", "exe": "", "match": "*ecovery*.exe" },
+        { "name": "NTPWEdit — reset password / enable built-in Administrator", "category": "Password", "id": "ntpwedit", "exe": "NTPWEdit.exe", "match": "ntpwed*.exe" },
+        { "name": "Lazesoft — reset password / add administrator account", "category": "Password", "id": "lazesoft", "exe": "", "match": "*ecovery*.exe" },
         { "name": "Add administrator via SYSTEM prompt at login", "script": "Create-LocalAdmin.ps1" }
       ]
     },
     {
       "title": "Disk & Partition",
       "items": [
-        { "name": "AOMEI Partition Assistant", "category": "disk", "id": "aomei-partassist", "exe": "", "match": "PartAssist*.exe" },
-        { "name": "CrystalDiskInfo — SMART health", "category": "disk", "id": "crystaldiskinfo", "exe": "DiskInfo64.exe", "match": "DiskInfo*.exe" },
-        { "name": "GSmartControl — drive diagnostics", "category": "disk", "id": "gsmartcontrol", "exe": "", "match": "gsmartcontrol*.exe" },
-        { "name": "TestDisk / PhotoRec — recovery", "category": "recovery", "id": "testdisk", "exe": "", "match": "testdisk_win.exe" }
+        { "name": "AOMEI Partition Assistant", "category": "Disk", "id": "aomei-partassist", "exe": "", "match": "PartAssist*.exe" },
+        { "name": "CrystalDiskInfo — SMART health", "category": "Disk", "id": "crystaldiskinfo", "exe": "DiskInfo64.exe", "match": "DiskInfo*.exe" },
+        { "name": "GSmartControl — drive diagnostics", "category": "Disk", "id": "gsmartcontrol", "exe": "", "match": "gsmartcontrol*.exe" },
+        { "name": "TestDisk / PhotoRec — recovery", "category": "Recovery", "id": "testdisk", "exe": "", "match": "testdisk_win.exe" }
       ]
     },
     {
       "title": "Diagnostics",
       "items": [
-        { "name": "HWiNFO — hardware inventory", "category": "diagnostics", "id": "hwinfo", "exe": "HWiNFO64.exe", "match": "HWiNFO*.exe" },
-        { "name": "CPU-Z", "category": "diagnostics", "id": "cpuz", "exe": "cpuz_x64.exe", "match": "cpuz*.exe" },
-        { "name": "GPU-Z", "category": "diagnostics", "id": "gpuz", "exe": "", "match": "GPU-Z*.exe" }
+        { "name": "HWiNFO — hardware inventory", "category": "Diagnostics", "id": "hwinfo", "exe": "HWiNFO64.exe", "match": "HWiNFO*.exe" },
+        { "name": "CPU-Z", "category": "Diagnostics", "id": "cpuz", "exe": "cpuz_x64.exe", "match": "cpuz*.exe" },
+        { "name": "GPU-Z", "category": "Diagnostics", "id": "gpuz", "exe": "", "match": "GPU-Z*.exe" }
       ]
     },
     {
       "title": "System & Files",
       "items": [
-        { "name": "Explorer++ — file manager", "category": "utilities", "id": "explorerpp", "exe": "Explorer++.exe", "match": "Explorer++*.exe" },
-        { "name": "Notepad++", "category": "utilities", "id": "notepadpp", "exe": "notepad++.exe", "match": "notepad++*.exe" },
-        { "name": "Sysinternals — Autoruns", "category": "system", "id": "sysinternals", "exe": "Autoruns64.exe", "match": "Autoruns*.exe" },
-        { "name": "Sysinternals — Process Explorer", "category": "system", "id": "sysinternals", "exe": "procexp64.exe", "match": "procexp*.exe" },
-        { "name": "7-Zip File Manager", "category": "utilities", "id": "7zip", "exe": "7zFM.exe", "match": "7zFM.exe" }
+        { "name": "Explorer++ — file manager", "category": "Utilities", "id": "explorerpp", "exe": "Explorer++.exe", "match": "Explorer++*.exe" },
+        { "name": "Notepad++", "category": "Utilities", "id": "notepadpp", "exe": "notepad++.exe", "match": "notepad++*.exe" },
+        { "name": "Sysinternals — Autoruns", "category": "System", "id": "sysinternals", "exe": "Autoruns64.exe", "match": "Autoruns*.exe" },
+        { "name": "Sysinternals — Process Explorer", "category": "System", "id": "sysinternals", "exe": "procexp64.exe", "match": "procexp*.exe" },
+        { "name": "7-Zip File Manager", "category": "Utilities", "id": "7zip", "exe": "7zFM.exe", "match": "7zFM.exe" }
       ]
     }
   ]

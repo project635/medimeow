@@ -140,28 +140,40 @@ function Test-LooksLikeHtml {
 # (Named Get-ManifestItem, not Get-Item, to avoid shadowing the built-in cmdlet.)
 function Get-ManifestItem {
     param($Item, $Kind)   # $Kind = 'iso' | 'tool'
-    $dest = Join-Path $StagingDir $Item.dest
-    $name = if ($Item.filename) { $Item.filename } else { "$($Item.id)" }
 
     if ($Item.build_local) { Write-Info "skip (built locally): $($Item.name)"; return }
 
-    # Items that can't be fetched reliably by script (SourceForge interstitials,
-    # version-pinned filenames). Tell the user exactly where to grab them by hand.
+    # Staging destination. ISOs use their numbered 'dest' folder (00-WinPE, 10-Rescue, ...).
+    # Tools use their 'category' (Password, Disk, ...) so the staged tree matches exactly
+    # what 03-build-winpe.ps1 and 04-deploy-payload.ps1 read: $StagingDir\<category>\<id>.
+    # (Tools have no 'dest' field — keying on it before left tools un-staged.)
+    $destRel = if ($Kind -eq 'tool') { $Item.category } else { $Item.dest }
+    $dest    = Join-Path $StagingDir $destRel
+
+    # Items that can't be fetched reliably by script (vendor download-gate / interstitial
+    # HTML pages, version-pinned filenames). Tell the user exactly where to grab them.
     if ($Item.manual) {
         Write-Warn2 "MANUAL download: $($Item.name)"
         Write-Info  "  Get it from:  $($Item.manual_page)"
-        Write-Info  "  Place the .iso in:  <USB>\ISO\$($Item.dest)\   (Ventoy lists it automatically)"
-        $script:manual += "$($Item.name)  ->  <USB>\ISO\$($Item.dest)\   ($($Item.manual_page))"
+        if ($Kind -eq 'tool') {
+            $loc = "<USB>\tools\$($Item.category)\"
+            Write-Info "  Extract/place it in:  $loc"
+        } else {
+            $loc = "<USB>\ISO\$($Item.dest)\"
+            Write-Info "  Place the .iso in:  $loc   (Ventoy lists it automatically)"
+        }
+        $script:manual += "$($Item.name)  ->  $loc   ($($Item.manual_page))"
         return
     }
 
-    Write-Step "$($Item.name)  ->  $($Item.dest)/"
+    Write-Step "$($Item.name)  ->  $destRel/"
     $url  = $Item.url
     $expectedSha = $null
+    $name = if ($Item.filename) { $Item.filename } else { $null }
 
     # GitHub release indirection
     if ($Item.checksum_url -eq 'github-release-assets' -or $url -match 'github\.com/.+/releases/latest') {
-        $pattern = if ($Kind -eq 'iso') { '\.iso$' } else { '\.(zip|7z|exe)$' }
+        $pattern = if ($Kind -eq 'iso') { '\.iso$' } else { '\.(zip|7z|exe|msi)$' }
         $ga = Resolve-GitHubAsset -PageUrl $url -Pattern $pattern
         if ($ga) { $url = $ga.Url; $name = $ga.Name; $expectedSha = $ga.Sha256 }
         else { Write-Warn2 'Could not resolve GitHub asset; using manifest URL as-is.' }
@@ -177,6 +189,14 @@ function Get-ManifestItem {
         else { Write-Warn2 'Could not resolve a direct SourceForge URL; trying the original.' }
     }
 
+    # Derive a filename WITH its real extension from the URL when the manifest/resolvers
+    # didn't give one. aria2 --out forces the saved name, and the extract step keys on
+    # the extension, so saving as a bare id (no .zip/.7z) silently skipped extraction.
+    if (-not $name) {
+        if ($url -match '/([^/?#]+\.(zip|7z|exe|msi|iso))(?:[?#]|$)') { $name = $Matches[1] }
+        else { $name = $Item.id }   # last resort; extract step may skip if there's no extension
+    }
+
     # Download
     if (-not (Invoke-Aria -Url $url -OutDir $dest -OutName $name)) {
         Write-Err "Download failed: $($Item.name)  ($url)"
@@ -184,11 +204,14 @@ function Get-ManifestItem {
     }
     $file = Join-Path $dest $name
 
-    # Reject a saved HTML page (interstitial/error) masquerading as the real file.
-    if ($Kind -eq 'iso' -and (Test-LooksLikeHtml -Path $file)) {
-        Write-Err "Got an HTML page, not an ISO, for $($Item.name). The URL needs updating; download manually from $($Item.checksum_page)"
+    # Reject a saved HTML page (gate/interstitial/error) masquerading as the real file.
+    # Applies to TOOLS as well as ISOs now — gated vendor pages were previously kept as
+    # broken "downloads". source_page is where to grab it by hand.
+    if (Test-LooksLikeHtml -Path $file) {
+        $kindLabel = if ($Kind -eq 'iso') { 'an ISO' } else { 'the real file' }
+        Write-Err "Got an HTML page, not $kindLabel, for $($Item.name). The URL is gated/stale - download manually from $($Item.source_page)"
         Remove-Item $file -Force -ErrorAction SilentlyContinue
-        $script:failures += "$($Item.name) (HTML, not ISO)"; return
+        $script:failures += "$($Item.name) (HTML page, not a real download)"; return
     }
 
     # Verify
@@ -203,10 +226,10 @@ function Get-ManifestItem {
         # No machine-readable checksum. Keep it by default (most official projects
         # publish only an HTML checksum page we can't parse); discard only in strict mode.
         if ($StrictChecksum) {
-            Write-Warn2 "No machine-readable checksum; -StrictChecksum set, discarding. Verify manually: $($Item.checksum_page)"
+            Write-Warn2 "No machine-readable checksum; -StrictChecksum set, discarding. Verify manually: $($Item.source_page)"
             Remove-Item $file -Force -ErrorAction SilentlyContinue; return
         } else {
-            Write-Warn2 "Kept UNVERIFIED (no machine-readable checksum). Verify against: $($Item.checksum_page)"
+            Write-Warn2 "Kept UNVERIFIED (no machine-readable checksum). Verify against: $($Item.source_page)"
         }
     }
 
@@ -225,7 +248,7 @@ function Get-ManifestItem {
         }
     }
 
-    $lock.items += @{ id=$Item.id; name=$Item.name; dest=$Item.dest; file=$name
+    $lock.items += @{ id=$Item.id; name=$Item.name; dest=$destRel; file=$name
                       sha256=(Get-FileHash $file -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash }
 }
 
