@@ -1,41 +1,44 @@
 {
   "_schema": "Tools exposed by the Panacea WinPE launcher menu. Read by Start-PanaceaMenu.ps1.",
-  "_note": "category/id match manifest/tools.json exactly (capitalized categories: Password, Disk, Diagnostics, Recovery, System, Utilities). The menu searches X:\\Panacea\\tools first, then the USB's \\tools; 'exe' is the preferred relative path and 'match' is the fallback glob if the folder name drifted.",
+  "_note": "category = the real folder on the stick's \\tools. The menu searches that folder recursively and picks the x64 build automatically (ARM/32-bit are de-ranked). 'match' is the exe glob; 'exe' (optional) is an exact relative path that wins outright. Entries here reflect what is ACTUALLY on the stick as of 2026-12-23.",
+  "_missing": "Not on this stick (add them, then they appear): NTPWEdit, Lazesoft, AOMEI Partition Assistant, CrystalDiskInfo, Explorer++, Process Explorer, 7-Zip GUI (7zFM).",
 
   "sections": [
     {
       "title": "Password & Administrator Tools",
       "items": [
-        { "name": "NTPWEdit — reset password / enable built-in Administrator", "category": "Password", "id": "ntpwedit", "exe": "NTPWEdit.exe", "match": "ntpwed*.exe" },
-        { "name": "Lazesoft — reset password / add administrator account", "category": "Password", "id": "lazesoft", "exe": "", "match": "*ecovery*.exe" },
-        { "name": "Add administrator via SYSTEM prompt at login", "script": "Create-LocalAdmin.ps1" }
+        { "name": "Add administrator via SYSTEM prompt at login", "script": "Create-LocalAdmin.ps1" },
+        { "name": "CMOSPwd - BIOS/CMOS password tool", "category": "Password", "id": "cmospwd", "match": "cmospwd_win.exe" }
       ]
     },
     {
       "title": "Disk & Partition",
       "items": [
-        { "name": "AOMEI Partition Assistant", "category": "Disk", "id": "aomei-partassist", "exe": "", "match": "PartAssist*.exe" },
-        { "name": "CrystalDiskInfo — SMART health", "category": "Disk", "id": "crystaldiskinfo", "exe": "DiskInfo64.exe", "match": "DiskInfo*.exe" },
-        { "name": "GSmartControl — drive diagnostics", "category": "Disk", "id": "gsmartcontrol", "exe": "", "match": "gsmartcontrol*.exe" },
-        { "name": "TestDisk / PhotoRec — recovery", "category": "Recovery", "id": "testdisk", "exe": "", "match": "testdisk_win.exe" }
+        { "name": "GSmartControl - drive SMART diagnostics", "category": "Disk", "id": "gsmartcontrol", "match": "gsmartcontrol.exe" },
+        { "name": "CrystalDiskMark - disk benchmark", "category": "Disk", "id": "crystaldiskmark", "match": "CrystalMark3D25*.exe" },
+        { "name": "TestDisk - partition repair / undelete", "category": "Recovery", "id": "testdisk", "match": "testdisk_win.exe" },
+        { "name": "qPhotoRec - file carving recovery (GUI)", "category": "Recovery", "id": "photorec", "match": "qphotorec_win.exe" }
       ]
     },
     {
       "title": "Diagnostics",
       "items": [
-        { "name": "HWiNFO — hardware inventory", "category": "Diagnostics", "id": "hwinfo", "exe": "HWiNFO64.exe", "match": "HWiNFO*.exe" },
-        { "name": "CPU-Z", "category": "Diagnostics", "id": "cpuz", "exe": "cpuz_x64.exe", "match": "cpuz*.exe" },
-        { "name": "GPU-Z", "category": "Diagnostics", "id": "gpuz", "exe": "", "match": "GPU-Z*.exe" }
+        { "name": "HWiNFO - hardware inventory + sensors", "category": "Diagnostics", "id": "hwinfo", "match": "HWiNFO*.exe" },
+        { "name": "CPU-Z - CPU / memory info", "category": "Diagnostics", "id": "cpuz", "match": "cpuz_x64.exe" },
+        { "name": "GPU-Z - GPU info", "category": "GPU", "id": "gpuz", "match": "GPU-Z*.exe" },
+        { "name": "CrystalMarkRetro - CPU/GPU/disk benchmark", "category": "GPU", "id": "crystalmarkretro", "match": "CrystalMarkRetro*.exe" }
       ]
     },
     {
-      "title": "System & Files",
+      "title": "System, Files & AV",
       "items": [
-        { "name": "Explorer++ — file manager", "category": "Utilities", "id": "explorerpp", "exe": "Explorer++.exe", "match": "Explorer++*.exe" },
-        { "name": "Notepad++", "category": "Utilities", "id": "notepadpp", "exe": "notepad++.exe", "match": "notepad++*.exe" },
-        { "name": "Sysinternals — Autoruns", "category": "System", "id": "sysinternals", "exe": "Autoruns64.exe", "match": "Autoruns*.exe" },
-        { "name": "Sysinternals — Process Explorer", "category": "System", "id": "sysinternals", "exe": "procexp64.exe", "match": "procexp*.exe" },
-        { "name": "7-Zip File Manager", "category": "Utilities", "id": "7zip", "exe": "7zFM.exe", "match": "7zFM.exe" }
+        { "name": "NirLauncher - NirSoft suite (BlueScreenView, ProduKey, etc.)", "category": "System", "id": "nirlauncher", "match": "NirLauncher.exe" },
+        { "name": "Autoruns - startup entry manager", "category": "Utilities", "id": "autoruns", "match": "Autoruns*.exe" },
+        { "name": "Autologon - configure automatic logon", "category": "Utilities", "id": "autologon", "match": "Autologon*.exe" },
+        { "name": "RootkitRevealer - rootkit scan", "category": "AV", "id": "rootkitrevealer", "match": "RootkitRevealer.exe" },
+        { "name": "Notepad++ - text editor", "category": "Utilities", "id": "notepadpp", "match": "notepad++.exe" },
+        { "name": "Rufus - make bootable USB media", "category": "Utilities", "id": "rufus", "match": "rufus*.exe" },
+        { "name": "7-Zip (command line) - archiver", "category": "Utilities", "id": "7zip", "match": "7za.exe" }
       ]
     }
   ]
