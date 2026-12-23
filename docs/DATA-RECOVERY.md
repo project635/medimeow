@@ -25,12 +25,13 @@ recovery tool, run from a Linux rescue environment on the stick.
 
 1. Boot the stick → **SystemRescue** (or **Ubuntu**).
 2. Mount the Ventoy data partition, and attach your **destination** drive.
-3. exFAT doesn't keep the Linux executable bit, so copy Dredge off and make it runnable:
+3. exFAT doesn't keep the Linux executable bit, so use the included **launcher** — it
+   copies Dredge to a tmp dir, marks it runnable, checks its engines, and starts it:
    ```
-   sudo install -m 755 /path/to/usb/tools/Recovery/dredge /tmp/dredge
-   sudo /tmp/dredge --check     # confirm engines (ntfs-3g, cryptsetup, etc.) are present
-   sudo /tmp/dredge             # run
+   sudo bash /path/to/usb/tools/Recovery/dredge/run-dredge.sh
    ```
+   It warns (without blocking) if any engine Dredge drives — `ddrescue`, `photorec`,
+   `ntfsundelete`, `lsblk` — is missing from PATH; SystemRescue ships them all.
 4. Pick the **source** disk or partition, then a recovery mode:
    - **Recover ALL deleted files** — bulk; best first pass.
    - **Browse & pick specific files** — a scan list you select from (NTFS by name,

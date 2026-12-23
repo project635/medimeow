@@ -69,6 +69,14 @@ if (-not $SkipTools) {
             Write-Info "  tools\$c"
         }
     }
+    # Pair the Linux launcher with the Dredge binary when present. exFAT can't keep the
+    # Unix exec bit, so run-dredge.sh copies Dredge to tmp + chmod +x at runtime.
+    $dredgeDst = Join-Path $toolsBase 'Recovery\dredge'
+    $launcher  = Join-Path $RepoRoot 'linux-tools\run-dredge.sh'
+    if ((Test-Path $dredgeDst) -and (Test-Path $launcher)) {
+        Copy-Item $launcher $dredgeDst -Force
+        Write-Info '  tools\Recovery\dredge\run-dredge.sh (Linux launcher)'
+    }
     Write-Ok 'Tools copied.'
 }
 
