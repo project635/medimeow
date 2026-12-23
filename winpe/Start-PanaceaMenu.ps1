@@ -1,9 +1,17 @@
 ﻿<#
   Start-PanaceaMenu.ps1
   The launcher shown when Panacea WinPE boots. Console menu (robust in PE), driven
-  by pe-tools.json. Finds each tool's exe (exact path first, then a glob search of
-  its folder), plus built-in actions: command prompt, disk list, reboot, shutdown.
+  by pe-tools.json, plus built-in actions: command prompt, disk list, reboot, shutdown.
   Runs in a loop until the technician reboots.
+
+  Tool resolution searches MULTIPLE roots, in order:
+    1. X:\Panacea\tools   — tools baked into boot.wim (manifest in_winpe=true)
+    2. <USB>\tools        — the full toolkit deployed to the Panacea/Ventoy USB
+                            partition by 04-deploy-payload.ps1
+  Under Ventoy the USB's drive letter is assigned at boot and is NOT fixed, so the
+  roots are discovered live by volume label + presence of a \tools folder rather
+  than hard-coded. This is why non-embedded tools (and tools whose folder name
+  drifted from pe-tools.json) now launch instead of reporting "not on this build".
 #>
 $ErrorActionPreference = 'Continue'
 $root     = $PSScriptRoot                       # X:\Panacea
@@ -19,22 +27,60 @@ function Show-Header {
     Write-Host '  |  __/|____|_|\__/_/ \_\\___||____/_/ \_\ ' -ForegroundColor Cyan
     Write-Host "   Panacea WinPE  —  technician toolkit" -ForegroundColor DarkCyan
     Write-Host "   $(Get-Date -Format 'yyyy-MM-dd HH:mm')  |  type a number + Enter" -ForegroundColor DarkGray
+    if ($script:toolRoots -and $script:toolRoots.Count) {
+        Write-Host ("   tools: " + ($script:toolRoots -join '  ')) -ForegroundColor DarkGray
+    } else {
+        Write-Host "   tools: none found (check the USB \tools folder)" -ForegroundColor Yellow
+    }
     Write-Host ''
 }
 
-# Resolve a tool's launchable path.
+# Discover every folder that could hold tools, best-first:
+#   1. the embedded PE copy (X:\Panacea\tools)
+#   2. \tools on the Panacea/Ventoy USB partition (drive letter varies under Ventoy)
+#   3. \tools on any other mounted volume (last resort)
+# The PE's own RAM drive is X:, so it is only used via $toolsDir (root 1), never scanned as a USB.
+function Get-ToolRoots {
+    $roots = New-Object System.Collections.Generic.List[string]
+    if (Test-Path $toolsDir) { [void]$roots.Add($toolsDir) }          # embedded in boot.wim
+    $vols = @(Get-Volume -ErrorAction SilentlyContinue |
+              Where-Object { $_.DriveLetter -and $_.DriveLetter -ne 'X' })
+    # Panacea/Ventoy-labelled volumes first, then any other volume that has a \tools folder.
+    $ordered = $vols | Sort-Object @{ Expression = { if ($_.FileSystemLabel -in 'Panacea','Ventoy') { 0 } else { 1 } } }, DriveLetter
+    foreach ($v in $ordered) {
+        $cand = "$($v.DriveLetter):\tools"
+        if ((Test-Path $cand) -and (-not $roots.Contains($cand))) { [void]$roots.Add($cand) }
+    }
+    return $roots
+}
+
+# Resolve a tool's launchable path across all known tool roots.
 function Resolve-ToolExe {
     param($Item)
-    $base = Join-Path (Join-Path $toolsDir $Item.category) $Item.id
-    if (-not (Test-Path $base)) { return $null }
-    if ($Item.exe) {
-        $direct = Join-Path $base $Item.exe
-        if (Test-Path $direct) { return $direct }
+    # Prefer the tool's specific glob; fall back to its exe name, then any exe.
+    $glob = if ($Item.match) { $Item.match } elseif ($Item.exe) { $Item.exe } else { '*.exe' }
+    foreach ($root in $script:toolRoots) {
+        if (-not (Test-Path $root)) { continue }
+        $catDir = Join-Path $root $Item.category
+        $base   = Join-Path $catDir $Item.id
+        # 1) exact tools\<category>\<id>\<exe>
+        if ($Item.exe) {
+            $direct = Join-Path $base $Item.exe
+            if (Test-Path $direct) { return $direct }
+        }
+        # 2) glob search inside the id folder, then the category folder
+        foreach ($scope in @($base, $catDir)) {
+            if (Test-Path $scope) {
+                $hit = Get-ChildItem $scope -Recurse -Filter $glob -File -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($hit) { return $hit.FullName }
+            }
+        }
+        # 3) last resort: a SPECIFIC glob across the whole tools root (handles category-name drift)
+        if ($glob -ne '*.exe') {
+            $hit = Get-ChildItem $root -Recurse -Filter $glob -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($hit) { return $hit.FullName }
+        }
     }
-    # Fallback: search recursively for the first file matching the glob.
-    $glob = if ($Item.match) { $Item.match } else { '*.exe' }
-    $hit  = Get-ChildItem $base -Recurse -Filter $glob -File -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($hit) { return $hit.FullName }
     return $null
 }
 
@@ -62,6 +108,9 @@ function Invoke-Item2 {
 # Load config
 if (-not (Test-Path $cfgPath)) { Write-Host "pe-tools.json missing — dropping to cmd." -ForegroundColor Red; Start-Process cmd.exe; return }
 $cfg = Get-Content $cfgPath -Raw | ConvertFrom-Json
+
+# Discover tool roots once at startup (embedded PE copy + USB \tools).
+$script:toolRoots = Get-ToolRoots
 
 # Main loop
 while ($true) {
