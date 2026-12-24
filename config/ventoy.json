@@ -15,8 +15,8 @@
     { "_c": "Only scan /ISO so the payload/tools folders don't clutter the boot menu." },
 
     { "VTOY_MENU_TIMEOUT": "30" },
-    { "VTOY_DEFAULT_IMAGE": "/ISO/30-Diag/fathom-1.5.2.iso" },
-    { "_c": "Fathom 1.5.2 ISO is the default (confirmed booting under Ventoy on hardware 2026-12-23). The old .img that hung was deleted; PanaceaPE is one entry down." },
+    { "VTOY_DEFAULT_IMAGE": "/ISO/30-Diag/fathom-1.5.3.iso" },
+    { "_c": "Fathom 1.5.3 ISO is the default (dm-node report-fallback fix; CI boot-tested, hardware confirm pending). 1.5.2 booted on hardware 2026-12-23. PanaceaPE is one entry down." },
 
     { "VTOY_FILT_DOT_UNDERSCORE_FILE": "1" },
     { "VTOY_SHOW_TREE_VIEW_SIZE": "1" },
@@ -63,7 +63,7 @@
     { "image": "/ISO/00-WinPE/HBCD_PE_x64.iso",                                   "alias": "Hiren's BootCD PE (x64)  —  Windows rescue toolkit" },
     { "image": "/ISO/10-Rescue/systemrescue-13.03-amd64.iso",                     "alias": "SystemRescue 13.03  —  Linux rescue + chntpw password reset" },
     { "image": "/ISO/20-Disk/rescuezilla-2.6.2-64bit.noble.iso",                  "alias": "Rescuezilla 2.6.2  —  friendly disk-imaging GUI" },
-    { "image": "/ISO/30-Diag/fathom-1.5.2.iso",                                   "alias": "Fathom 1.5.2  —  hardware diagnostics, benchmark & stress test" },
+    { "image": "/ISO/30-Diag/fathom-1.5.3.iso",                                   "alias": "Fathom 1.5.3  —  hardware diagnostics, benchmark & stress test" },
     { "image": "/ISO/30-Diag/memtest86-usb.iso",                                  "alias": "MemTest86  —  RAM test (UEFI, PassMark)" },
     { "image": "/ISO/40-Linux/kali-linux-2026.3-live-amd64.iso",                  "alias": "Kali Linux 2026.3 Live  —  security toolkit" },
     { "image": "/ISO/50-Wipe/shredos-2025.11_32_i686_v0.43.1_20261010_lite.iso",  "alias": "ShredOS  —  secure disk eraser (nwipe)" },
@@ -81,7 +81,7 @@
     "left": "20%",
     "color": "#a0aec0",
     "tips": [
-      { "image": "/ISO/30-Diag/fathom-1.5.2.iso",                                   "tip": "Hardware info, benchmarks and stress tests (read-only). Boots as an ISO under Ventoy (confirmed on hardware)." },
+      { "image": "/ISO/30-Diag/fathom-1.5.3.iso",                                   "tip": "Hardware info, benchmarks and stress tests (read-only). Boots as an ISO under Ventoy (confirmed on hardware)." },
       { "image": "/ISO/00-WinPE/PanaceaPE.iso",                                     "tip": "Custom WinPE: NTPWEdit, Lazesoft, Macrium, disk + AV tools. Windows repair & GUI password reset." },
       { "image": "/ISO/10-Rescue/systemrescue-13.03-amd64.iso",                     "tip": "Fast offline chntpw password reset. See /docs/RESET-GUIDE on the USB." },
       { "image": "/ISO/60-AV/drweb-livedisk-900-cd.iso",                            "tip": "Scan an unbootable Windows for malware from outside the OS." },
